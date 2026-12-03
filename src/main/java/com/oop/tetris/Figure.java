@@ -23,7 +23,9 @@ public abstract class Figure {
     public int getCountFillCells() {
         return indexList.length;
     }
-
+    public int getMatrixSize() {
+        return matrixSize;
+    }
     private void indexSwap(int[][] list, int idx1, int idx2) { // меняет индексы местами
         int[] indexNull = list[idx1];
         list[idx1] = list[idx2];
