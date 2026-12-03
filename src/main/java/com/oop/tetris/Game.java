@@ -7,29 +7,34 @@ public class Game {
     private final int[] lastFigureBasePoint = {3, -2}; // предыдущее состояние этой точки
 
     private Figure figure; // = getFigure();
+    private int countFillCells;
 
     private int[][] figureCoords; // координаты точек фигуры
     private int[][] lastFigureCoords;// их предыдущее состояние
 
-    //Глобальные координаты точек
-    private int[] xCoords = new int[4];
-    private int[] yCoords = new int[4];
-    private int[] lastXCoords = new int[4];
-    private int[] lastYCoords = new int[4];
-    //служебный индекс для цикла отрисовки
-    private int[] PointIndex={0};
+    // Глобальные координаты точек
+    private final int[] xCoords = new int[4];
+    private final int[] yCoords = new int[4];
+    private final int[] lastXCoords;
+    private final int[] lastYCoords = new int[4];
+
+    // Служебный индекс для цикла отрисовки
+    private final int[] pointIndex = {0};
 
     private final TetrisGrid TetrisGridObj;
 
-    public Game(int rows, int columns, RenderGridAbstr render_grid) {//передаём размер поля и реализацию RenderGrid
+    public Game(int rows, int columns, RenderGridAbstr render_grid) { // передаём размер поля и реализацию RenderGrid
         TetrisGridObj = new TetrisGrid(rows,columns,render_grid);
         createFigure();
+        lastXCoords = new int[4];
     }
 
-
-    private void createFigure() { // временно
+    // Создаёт новую фигуру
+    private void createFigure() {
         System.out.println("НОВАЯ ФИГУРА");
         Random random = new Random();
+
+//        // Для проверок
 //        int number = random.nextInt(2);
 //        switch (number) {
 //            case 0: figure = new O();
@@ -37,6 +42,7 @@ public class Game {
 //            case 1: figure = new I();
 //            break;
 //        }
+
         int number = random.nextInt(7);
         switch (number) {
             case 0: figure = new T();
@@ -55,12 +61,15 @@ public class Game {
                 break;
         }
 
+        countFillCells = figure.getCountFillCells(); // Узнаём из скольки клеток состоит полученная фигура
         figureCoords = figure.getIdxL();
         saveLastPosition();
-        figureBasePoint[0] = 3; // рандомные число
-        figureBasePoint[1] = -2; // не рандомн
+        figureBasePoint[0] = 3;
+        figureBasePoint[1] = -2;
     }
-    public void render_field() {
+
+    // Отрисовывает игровое поле
+    public void renderField() {
         TetrisGridObj.makeField();
     }
 
@@ -70,149 +79,147 @@ public class Game {
         lastFigureCoords = figure.getIdxL();
     }
 
-    // вращает фигуру
+    // Вращает фигуру
     public void figureRotation() {
         saveLastPosition();
         figure.figureRotate();
         figureCoords = figure.getIdxL();
-        InitGlobalCoords();
+        initGlobalCoords();
         clearLastPoints(lastXCoords,lastYCoords);
-        if(HasCollision(xCoords,lastXCoords,yCoords,lastYCoords,PointIndex)) {
-            if (yCoords[PointIndex[0]] < 0) {
-                figureDraw(xCoords,yCoords,PointIndex[0]);
-                PointIndex[0]=0;
-                return;
+        if (hasCollision()) {
+            if (yCoords[pointIndex[0]] < 0) {
+                figureDraw(xCoords,yCoords, pointIndex[0]);
+                pointIndex[0] = 0;
             }
             else {
-                if(xCoords[PointIndex[0]] < figure.getMatrixSize()/2){
+                if(xCoords[pointIndex[0]] < figure.getMatrixSize()/2){
                     figureBasePoint[0] += 1 + figure.getMatrixSize() - 3;
                     System.out.println(figure.getMatrixSize());
                 }
                 else {
                     figureBasePoint[0] -= 1 + figure.getMatrixSize() - 3;
                 }
-                InitGlobalCoords();
-                if(HasCollision(xCoords,lastXCoords,yCoords,lastYCoords,PointIndex)){
-                    PointIndex[0]=0;
+                initGlobalCoords();
+                if(hasCollision()){
+                    pointIndex[0]=0;
                     figureBasePoint[0] = lastFigureBasePoint[0];
-                    for(int i = 0;i<4;i++){
+                    for(int i = 0; i < countFillCells; i++){
                         figureCoords[i][0] = lastFigureCoords[i][0];
                         figureCoords[i][1] = lastFigureCoords[i][1];
                     }
                     figure.setIdxL(figureCoords);
-                    InitGlobalCoords();
+                    initGlobalCoords();
                 }
-                figureDraw(xCoords,yCoords,4);
-
+                figureDraw(xCoords, yCoords, countFillCells);
             }
         }
         else {
-            figureDraw(xCoords,yCoords,4);
+            figureDraw(xCoords, yCoords, countFillCells);
         }
     }
 
-    public void figure_lefter() {
+    public void figureLefter() {
         saveLastPosition();
         figureBasePoint[0]--;
-        InitGlobalCoords();
+        initGlobalCoords();
         clearLastPoints(lastXCoords,lastYCoords);
-        if(HasCollision(xCoords,lastXCoords,yCoords,lastYCoords,PointIndex)) {
+        if (hasCollision()) {
             figureBasePoint[0]++;
-            InitGlobalCoords();
-            if (yCoords[PointIndex[0]] < 0) {
-                figureDraw(xCoords,yCoords,PointIndex[0]);
-                PointIndex[0]=0;
-                return;
+            initGlobalCoords();
+            if (yCoords[pointIndex[0]] < 0) {
+                figureDraw(xCoords, yCoords, pointIndex[0]);
+                pointIndex[0] = 0;
             }
             else {
-                figureDraw(xCoords,yCoords,4);
+                figureDraw(xCoords, yCoords, countFillCells);
             }
-
         }
         else {
-            figureDraw(xCoords,yCoords,4);
+            figureDraw(xCoords, yCoords, countFillCells);
         }
-
     }
 
-    public void figure_righter() {
+    public void figureRighter() {
         saveLastPosition();
         figureBasePoint[0]++;
-        InitGlobalCoords();
+        initGlobalCoords();
         clearLastPoints(lastXCoords,lastYCoords);
-        if(HasCollision(xCoords,lastXCoords,yCoords,lastYCoords,PointIndex)) {
+        if (hasCollision()) {
             figureBasePoint[0]--;
-            InitGlobalCoords();
-            if (yCoords[PointIndex[0]] < 0) {
-                figureDraw(xCoords,yCoords,PointIndex[0]);
-                PointIndex[0]=0;
-                return;
+            initGlobalCoords();
+            if (yCoords[pointIndex[0]] < 0) {
+                figureDraw(xCoords, yCoords, pointIndex[0]);
+                pointIndex[0] = 0;
             }
             else {
-                figureDraw(xCoords,yCoords,4);
+                figureDraw(xCoords, yCoords, countFillCells);
             }
-
         }
         else {
-            figureDraw(xCoords,yCoords,4);
+            figureDraw(xCoords, yCoords, countFillCells);
         }
 
     }
 
-    // создает эффект гравитации, фигура постепенно снижается вниз
-    public int figure_downer() {
+    // Создает эффект гравитации, фигура постепенно снижается вниз
+    public int figureDowner() {
         saveLastPosition();
         figureBasePoint[1]++;
-        InitGlobalCoords();
+        initGlobalCoords();
         clearLastPoints(lastXCoords,lastYCoords);
-        if (HasCollision(xCoords,lastXCoords,yCoords,lastYCoords,PointIndex)){
-            if (yCoords[PointIndex[0]] < 0){
-                figureDraw(xCoords,yCoords,PointIndex[0]);
-                PointIndex[0]=0;
+        if (hasCollision()) {
+            if (yCoords[pointIndex[0]] < 0){
+                figureDraw(xCoords, yCoords, pointIndex[0]);
+                pointIndex[0] = 0;
                 return 0;
             }
             else {
-                figureDraw(lastXCoords,lastYCoords,4);
+                figureDraw(lastXCoords, lastYCoords, countFillCells);
                 lockFigure();
                 return 5;
             }
         }
         else {
-            figureDraw(xCoords,yCoords,4);
+            figureDraw(xCoords, yCoords, countFillCells);
         }
         return 0;
     }
-    private void figureDraw(int[] CurrentXCoords, int[] CurrentYCoords, int IterationMax){
-        for( int i = 0;i<IterationMax;i++){
-            TetrisGridObj.setFillCell(CurrentXCoords[i],CurrentYCoords[i],figure.colour);
+
+    // Отрисовывает фигуру на игровом поле
+    private void figureDraw(int[] currentXCoords, int[] currentYCoords, int iterationMax) {
+        for (int i = 0; i < iterationMax; i++) {
+            TetrisGridObj.setFillCell(currentXCoords[i], currentYCoords[i], figure.colour);
         }
     }
-    private void InitGlobalCoords() {
-        for(int i = 0;i<4;i++){
+
+    private void initGlobalCoords() {
+        for (int i = 0; i < countFillCells; i++) {
             lastXCoords[i] = lastFigureCoords[i][1] + lastFigureBasePoint[0];
             lastYCoords[i] = lastFigureCoords[i][0] + lastFigureBasePoint[1];
             xCoords[i] = figureCoords[i][1] + figureBasePoint[0];
             yCoords[i] = figureCoords[i][0] + figureBasePoint[1];
         }
     }
+
     private void clearLastPoints(int[] lastXCoords, int[] lastYCoords) {
-        for(int i = 0;i<4;i++) {
-            if(lastYCoords[i] < 0 || lastXCoords[i] < 0 || lastXCoords[i] >= TetrisGridObj.cols) {
+        for (int i = 0; i < countFillCells; i++) {
+            if (lastYCoords[i] < 0 || lastXCoords[i] < 0 || lastXCoords[i] >= TetrisGridObj.cols) {
                 break;
             }
             TetrisGridObj.setEmptyCell(lastXCoords[i], lastYCoords[i]);
         }
     }
-    private boolean HasCollision(int[]xCoords, int[] lastXCoords, int[] yCoords, int[] lastYCoords,int[] PointIndex){
-        for (int i = 0;i<4;i++){
-            if(yCoords[i] < 0){
-                PointIndex[0] = i;
+
+    private boolean hasCollision() {
+        for (int i = 0; i < 4; i++) {
+            if (yCoords[i] < 0) {
+                pointIndex[0] = i;
                 return true;
             }
-            if (yCoords[i] >= TetrisGridObj.rows){
+            if (yCoords[i] >= TetrisGridObj.rows) {
                 return true;
             }
-            if(xCoords[i] < 0 || xCoords[i] > TetrisGridObj.cols-1){
+            if (xCoords[i] < 0 || xCoords[i] > TetrisGridObj.cols-1) {
                 return true;
             }
             if (TetrisGridObj.isFull(xCoords[i], yCoords[i])) {
@@ -222,14 +229,14 @@ public class Game {
         return false;
     }
 
-    private void lockFigure()
-    {
-        int x = 0;
-        for (int j = 0; j < figure.getCountFillCells(); j++) {
-            x = lastFigureCoords[j][0] + lastFigureBasePoint[1];
-            while (TetrisGridObj.lineIsFull(x)) {
-                TetrisGridObj.setEmptyLine(x);
-                for (int i = x - 1; i != 0; i--) {
+    private void lockFigure() {
+        int y;
+        initGlobalCoords();
+        for (int j = 0; j < countFillCells ; j++) {
+            y = lastYCoords[j];
+            while (TetrisGridObj.lineIsFull(y)) {
+                TetrisGridObj.setEmptyLine(y);
+                for (int i = y - 1; i != 0; i--) {
                     TetrisGridObj.replaceLine(i, i + 1);
                 }
             }

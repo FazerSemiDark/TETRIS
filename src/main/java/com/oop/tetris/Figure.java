@@ -26,25 +26,21 @@ public abstract class Figure {
     public int getMatrixSize() {
         return matrixSize;
     }
-    private void indexSwap(int[][] list, int idx1, int idx2) { // меняет индексы местами
-        int[] indexNull = list[idx1];
-        list[idx1] = list[idx2];
-        list[idx2] = indexNull;
-    }
+//    private void indexSwap(int[][] list, int idx1, int idx2) { // меняет индексы местами
+//        int[] indexNull = list[idx1];
+//        list[idx1] = list[idx2];
+//        list[idx2] = indexNull;
+//    }
     public int[][] getIdxL() { // возвращает координаты точек фигуры ввиде вложенного массива
         int[][] res = new int[4][2];
         for (int i = 0; i < 4; i++) {
-            for (int j = 0; j < 2; j++) {
-                res[i][j] = indexList[i][j];
-            }
+            System.arraycopy(indexList[i], 0, res[i], 0, 2);
         }
         return res;
     }
     public void setIdxL(int[][] NewIndexList) {
         for (int i = 0; i < 4; i++) {
-            for (int j = 0; j < 2; j++) {
-                indexList[i][j] = NewIndexList[i][j];
-            }
+            System.arraycopy(NewIndexList[i], 0, indexList[i], 0, 2);
         }
     }
     public void figureRotate() { // вращение фигуры
@@ -69,6 +65,6 @@ public abstract class Figure {
             System.out.println();
         }
         System.out.println();
-    };
+    }
 
 }

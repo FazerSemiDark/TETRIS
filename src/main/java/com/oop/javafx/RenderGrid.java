@@ -21,8 +21,8 @@ public class RenderGrid extends RenderGridAbstr {
     public RenderGrid(){
         this(20,10,30);
     }
-    // Конструктор принимает количество строк, столбцов и размер клетки + создаёт canvas ужного размера
-    // (позже для интерфейса изменим)
+
+    // Конструктор принимает количество строк, столбцов и размер клетки + создаёт canvas нужного размера
     public RenderGrid(int rows, int cols, int cell) {
         this.ROWS = rows;
         this.COLS = cols;
@@ -59,7 +59,7 @@ public class RenderGrid extends RenderGridAbstr {
         }
     }
 
-    // Метод для закраски оперделённой клетки на определённых координатах (пока только зелёным)
+    // Метод для закраски определённой клетки на определённых координатах (пока только зелёным)
     @Override
     protected void setFillCell(int c, int r, CellState color) {
         switch (color) {
@@ -92,11 +92,11 @@ public class RenderGrid extends RenderGridAbstr {
         gc.fillRect(c * CELL, r * CELL, CELL, CELL);
     }
 
-    // Метод убирает оперделённой клетки на определённых координатах
+    // Метод убирает определённой клетки на определённых координатах
     @Override
     protected void setEmptyCell(int r, int c) {
 
-        // ПЕРДЕЛАТЬ!
+        // ПЕРЕДЕЛАТЬ!
 
         gc.setFill(BACKGROUND_COLOR);
         gc.fillRect(r * CELL, c * CELL, CELL, CELL);

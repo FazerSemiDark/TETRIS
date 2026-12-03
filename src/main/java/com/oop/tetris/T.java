@@ -1,7 +1,5 @@
 package com.oop.tetris;
 
-import javafx.scene.paint.Color;
-
 public class T extends Figure {
 
     public T() {

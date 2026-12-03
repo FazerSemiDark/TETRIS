@@ -1,7 +1,5 @@
 package com.oop.tetris;
 
-import javafx.scene.paint.Color;
-
 public class S extends Figure {
     public S() {
         super(CellState.GREEN, // Colour

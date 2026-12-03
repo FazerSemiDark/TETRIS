@@ -25,10 +25,10 @@ public class TetrisApplication extends Application {
         StackPane root = new StackPane(RenderGridObj.getCanvas());// тут оно как-то его создаёт, я хз
         stage.setScene(new Scene(root));
         stage.show(); // вызов окна
-        GameObj.render_field(); // отрисовка поля
+        GameObj.renderField(); // отрисовка поля
         // цикл имитирующий гравитацию(снижение фигур)
         Timeline FigureGravitationCycle = new Timeline(new KeyFrame(Duration.seconds(MOVE_SPEED), e ->{
-            GameObj.figure_downer();
+            GameObj.figureDowner();
         }));
         FigureGravitationCycle.setCycleCount(Timeline.INDEFINITE);
         FigureGravitationCycle.play();
@@ -47,15 +47,15 @@ public class TetrisApplication extends Application {
                     System.out.println();
                 }
                 if (event.getCode() == KeyCode.LEFT) { // двигает фигуру влево на клавишу LEFT
-                    GameObj.figure_lefter();
+                    GameObj.figureLefter();
                 }
                 if (event.getCode() == KeyCode.RIGHT) { //двигает фигуру вправо на клавишу RIGHT
-                    GameObj.figure_righter();
+                    GameObj.figureRighter();
                 }
                 if (event.getCode() == KeyCode.SPACE) {//хард дроп
                     int CycleExit = 0;
                     while (CycleExit != 5) {
-                        CycleExit = GameObj.figure_downer();
+                        CycleExit = GameObj.figureDowner();
                     }
                 }
             }
@@ -66,7 +66,7 @@ public class TetrisApplication extends Application {
             public void handle(KeyEvent event) {
                 System.out.println(event.getCode());
                 if (event.getCode() == KeyCode.DOWN) { //снижает фигуру на DOWN
-                    GameObj.figure_downer();
+                    GameObj.figureDowner();
                 }
             }
         });
