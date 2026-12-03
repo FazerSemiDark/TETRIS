@@ -84,11 +84,12 @@ public class Game {
                 return;
             }
             else {
-                if(xCoords[PointIndex[0]] < figure.getCountFillCells()/2){
-                    figureBasePoint[0]++;
+                if(xCoords[PointIndex[0]] < figure.getMatrixSize()/2){
+                    figureBasePoint[0] += 1 + figure.getMatrixSize() - 3;
+                    System.out.println(figure.getMatrixSize());
                 }
                 else {
-                    figureBasePoint[0]--;
+                    figureBasePoint[0] -= 1 + figure.getMatrixSize() - 3;
                 }
                 InitGlobalCoords();
                 if(HasCollision(xCoords,lastXCoords,yCoords,lastYCoords,PointIndex)){
@@ -217,11 +218,9 @@ public class Game {
             if (TetrisGridObj.isFull(xCoords[i], yCoords[i])) {
                 return true;
             }
-
         }
         return false;
     }
-
 
     private void lockFigure()
     {
