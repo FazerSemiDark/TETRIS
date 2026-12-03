@@ -40,19 +40,19 @@ public class TetrisApplication extends Application {
                 long time = System.nanoTime();
                 System.out.println(event.getCode());
 
-                if (event.getCode() == KeyCode.SPACE) { // поворачивает фигуру на пробел
+                if (event.getCode() == KeyCode.R) { // поворачивает фигуру на R
                     GameObj.figureRotation();
                     long time2 = System.nanoTime();
                     System.out.println(time2-time);
                     System.out.println();
                 }
-                if (event.getCode() == KeyCode.A) { // двигает фигуру влево на клавишу A
+                if (event.getCode() == KeyCode.LEFT) { // двигает фигуру влево на клавишу LEFT
                     GameObj.figure_lefter();
                 }
-                if (event.getCode() == KeyCode.D) { //двигает фигуру вправо на клавишу D
+                if (event.getCode() == KeyCode.RIGHT) { //двигает фигуру вправо на клавишу RIGHT
                     GameObj.figure_righter();
                 }
-                if (event.getCode() == KeyCode.ENTER) {
+                if (event.getCode() == KeyCode.SPACE) {//хард дроп
                     int CycleExit = 0;
                     while (CycleExit != 5) {
                         CycleExit = GameObj.figure_downer();
@@ -65,7 +65,7 @@ public class TetrisApplication extends Application {
             @Override
             public void handle(KeyEvent event) {
                 System.out.println(event.getCode());
-                if (event.getCode() == KeyCode.S) { //поворачивает фигуру на пробел
+                if (event.getCode() == KeyCode.DOWN) { //снижает фигуру на DOWN
                     GameObj.figure_downer();
                 }
             }
