@@ -1,5 +1,8 @@
 package com.oop.tetris;
 
+import java.util.Arrays;
+import java.util.Comparator;
+
 public abstract class Figure {
     private final int matrixSize;
     CellState colour;
@@ -20,13 +23,15 @@ public abstract class Figure {
     public int getCountFillCells() {
         return indexList.length;
     }
-
+    public int getMatrixSize() {
+        return matrixSize;
+    }
     private void indexSwap(int[][] list, int idx1, int idx2) { // меняет индексы местами
         int[] indexNull = list[idx1];
         list[idx1] = list[idx2];
         list[idx2] = indexNull;
     }
-    public int[][] retIdxL() { // возвращает координаты точек фигуры ввиде вложенного массива
+    public int[][] getIdxL() { // возвращает координаты точек фигуры ввиде вложенного массива
         int[][] res = new int[4][2];
         for (int i = 0; i < 4; i++) {
             for (int j = 0; j < 2; j++) {
@@ -34,6 +39,13 @@ public abstract class Figure {
             }
         }
         return res;
+    }
+    public void setIdxL(int[][] NewIndexList) {
+        for (int i = 0; i < 4; i++) {
+            for (int j = 0; j < 2; j++) {
+                indexList[i][j] = NewIndexList[i][j];
+            }
+        }
     }
     public void figureRotate() { // вращение фигуры
         if (!canRotate) {
@@ -46,11 +58,8 @@ public abstract class Figure {
             indexList[i] = indexRotateMatrix[idx[0] * matrixSize + idx[1]];
         }
         // сортируем массив
-        if (indexList[0][0] < indexList[1][0]) indexSwap(indexList,1,0);
-        if (indexList[2][0] < indexList[3][0]) indexSwap(indexList,3,2);
-        if (indexList[0][0] < indexList[2][0]) indexSwap(indexList,2,0);
-        if (indexList[1][0] < indexList[3][0]) indexSwap(indexList,3,1);
-        if (indexList[1][0] < indexList[3][0]) indexSwap(indexList,3,1);
+        Arrays.sort(indexList, Comparator.<int[]>comparingInt(p -> p[0]).reversed()
+                .thenComparingInt(p->p[1]));
         // консольный вывод
         for (int i = 0; i < 4; i++) {
             for (int j = 0; j < 2; j++) {
