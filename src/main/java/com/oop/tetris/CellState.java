@@ -10,10 +10,6 @@ public enum CellState {
     LIGHT_BLUE,
     VIOLET;
 
-    CellState() {
-
-    }
-
     public boolean isEmpty() {
         return this == EMPTY;
     }

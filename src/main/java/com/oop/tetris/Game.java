@@ -3,11 +3,13 @@ package com.oop.tetris;
 import java.util.Random;
 
 public class Game {
+    private boolean gameOver;
+
     private final int[] figureBasePoint = {3, -2}; // точка, от которой строим фигуру
     private final int[] lastFigureBasePoint = {3, -2}; // предыдущее состояние этой точки
 
     private Figure figure; // = getFigure();
-    private int countFillCells;
+    private int countFillCells; // количество клеток в фигуре
 
     private int[][] figureCoords; // координаты точек фигуры
     private int[][] lastFigureCoords;// их предыдущее состояние
@@ -27,6 +29,11 @@ public class Game {
         TetrisGridObj = new TetrisGrid(rows,columns,render_grid);
         createFigure();
         lastXCoords = new int[4];
+        gameOver = false;
+    }
+
+    public boolean isGameOver() {
+        return gameOver;
     }
 
     // Создаёт новую фигуру
@@ -162,33 +169,40 @@ public class Game {
     }
 
     // Создает эффект гравитации, фигура постепенно снижается вниз
-    public int figureDowner() {
+    public boolean figureDowner() {
+        if (gameOver) {
+            return true;
+        }
         saveLastPosition();
         figureBasePoint[1]++;
         initGlobalCoords();
         clearLastPoints(lastXCoords,lastYCoords);
         if (hasCollision()) {
-            if (yCoords[pointIndex[0]] < 0){
+            if (yCoords[pointIndex[0]] < 0) {
                 figureDraw(xCoords, yCoords, pointIndex[0]);
                 pointIndex[0] = 0;
-                return 0;
+                return false;
             }
             else {
-                figureDraw(lastXCoords, lastYCoords, countFillCells);
-                lockFigure();
-                return 5;
+                figureBasePoint[1]--;
+                initGlobalCoords();
+                figureDraw(xCoords, yCoords, countFillCells);
+                clearLines();
+                return true;
             }
         }
         else {
             figureDraw(xCoords, yCoords, countFillCells);
         }
-        return 0;
+        return false;
     }
 
     // Отрисовывает фигуру на игровом поле
     private void figureDraw(int[] currentXCoords, int[] currentYCoords, int iterationMax) {
         for (int i = 0; i < iterationMax; i++) {
-            TetrisGridObj.setFillCell(currentXCoords[i], currentYCoords[i], figure.colour);
+            if (yCoords[i] >= 0) {
+                TetrisGridObj.setFillCell(currentXCoords[i], currentYCoords[i], figure.colour);
+            }
         }
     }
 
@@ -229,14 +243,29 @@ public class Game {
         return false;
     }
 
-    private void lockFigure() {
+    public void hardDrop() {
+        if (gameOver) return;
+        while (!figureDowner()) {
+            // figureDowner сам двигает и фиксирует
+        }
+    }
+
+    private void clearLines() {
+        for (int i = 0; i < countFillCells; i++) {
+            if (yCoords[i] < 0) {
+                gameOver = true;
+                System.out.println("GAME OVER");
+                return;
+            }
+        }
+
         int y;
-        initGlobalCoords();
-        for (int j = 0; j < countFillCells ; j++) {
+
+        for (int j = 0; j < countFillCells; j++) {
             y = lastYCoords[j];
             while (TetrisGridObj.lineIsFull(y)) {
                 TetrisGridObj.setEmptyLine(y);
-                for (int i = y - 1; i != 0; i--) {
+                for (int i = y - 1; i >= 0; i--) {
                     TetrisGridObj.replaceLine(i, i + 1);
                 }
             }

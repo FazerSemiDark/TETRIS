@@ -6,7 +6,7 @@ import java.util.Scanner;
 import java.util.concurrent.TimeUnit;
 
 public class ConsoleApplication {
-    static Game GameObj;
+    static Game gameObj;
     static ConsoleRenderGrid RenderGridObj;
     static String input = "";
     private static final long MOVE_SPEED = 1;
@@ -14,28 +14,30 @@ public class ConsoleApplication {
     public static void main(String[] args) {
         Scanner scan = new Scanner(System.in);
         RenderGridObj = new ConsoleRenderGrid(); // создаём реализацию RenderGrid
-        GameObj = new Game(20,10, RenderGridObj);
+        gameObj = new Game(20,10, RenderGridObj);
         Thread inputThread = new Thread(() -> { // поток ввода
-            while(true) {
+            while (!gameObj.isGameOver()) {
                 input = scan.next();
                 switch(input){
                     case "a": // на клавишу a влево
-                        GameObj.figureLefter();
+                    case "ф": // на клавишу a влево
+                        gameObj.figureLefter();
                         break;
                     case "d": // на клавишу d вправо
-                        GameObj.figureRighter();
+                    case "в": // на клавишу d вправо
+                        gameObj.figureRighter();
                         break;
                     case "r": // на клавишу r вращение фигуры
-                        GameObj.figureRotation();
+                    case "к": // на клавишу r вращение фигуры
+                        gameObj.figureRotation();
                         break;
                     case "s": // на клавишу s снижение фигуры вниз
-                        GameObj.figureDowner();
+                    case "ы": // на клавишу s снижение фигуры вниз
+                        gameObj.figureDowner();
                         break;
-                    case "f": // на клавишу f хард-дроп
-                        int CycleExit = 0;
-                        while (CycleExit != 5) {
-                            CycleExit = GameObj.figureDowner();
-                        }
+                    case "f": // хард-дроп
+                    case "а": // хард-дроп
+                        gameObj.hardDrop();
                         break;
                     default:
                         continue;
@@ -45,7 +47,7 @@ public class ConsoleApplication {
         });
 
         inputThread.start();
-        while (true) {
+        while (!gameObj.isGameOver()) {
             RenderGridObj.render(); // отрисовка поля
             try {
                 TimeUnit.SECONDS.sleep(MOVE_SPEED); // задержка отрисовки/скорость падения фигур
@@ -53,7 +55,8 @@ public class ConsoleApplication {
             catch (InterruptedException e) {
                 System.out.println("InterruptedException");
             }
-            GameObj.figureDowner(); // падение фигуры
+
+            gameObj.figureDowner(); // падение фигуры
         }
     }
 }

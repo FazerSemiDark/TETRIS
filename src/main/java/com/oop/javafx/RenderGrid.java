@@ -50,12 +50,9 @@ public class RenderGrid extends RenderGridAbstr {
         gc.setLineWidth(1);
 
         for (int x = 0; x <= COLS; x++) {
-            double px = x * CELL;
-            gc.strokeLine(px, 0, px, ROWS * CELL);
-        }
-        for (int y = 0; y <= ROWS; y++) {
-            double py = y * CELL;
-            gc.strokeLine(0, py, COLS * CELL, py);
+            for (int y = 0; y <= ROWS; y++) {
+                gc.strokeRect(x * CELL + 0.5, y * CELL + 0.5, CELL, CELL);
+            }
         }
     }
 
@@ -94,38 +91,11 @@ public class RenderGrid extends RenderGridAbstr {
 
     // Метод убирает определённой клетки на определённых координатах
     @Override
-    protected void setEmptyCell(int r, int c) {
-
-        // ПЕРЕДЕЛАТЬ!
-
+    protected void setEmptyCell(int c, int r) {
+        double x = c * CELL, y = r * CELL;
         gc.setFill(BACKGROUND_COLOR);
-        gc.fillRect(r * CELL, c * CELL, CELL, CELL);
-        gc.setStroke(BACKGROUND_COLOR);
+        gc.fillRect(x, y, CELL, CELL);
         gc.setLineWidth(1);
-        gc.strokeLine(r*CELL,c*CELL,(r+1)*CELL,c*CELL);
-        gc.setStroke(GRID_COLOR);
-        gc.setLineWidth(1);
-        gc.strokeLine(r*CELL,c*CELL,(r+1)*CELL,c*CELL);
-
-        gc.setStroke(BACKGROUND_COLOR);
-        gc.setLineWidth(1);
-        gc.strokeLine(r*CELL,c*CELL,r*CELL,(c+1)*CELL);
-        gc.setStroke(GRID_COLOR);
-        gc.setLineWidth(1);
-        gc.strokeLine(r*CELL,c*CELL,r*CELL,(c+1)*CELL);
-
-        gc.setStroke(BACKGROUND_COLOR);
-        gc.setLineWidth(1);
-        gc.strokeLine((r+1)*CELL,c*CELL,(r+1)*CELL,(c+1)*CELL);
-        gc.setStroke(GRID_COLOR);
-        gc.setLineWidth(1);
-        gc.strokeLine((r+1)*CELL,c*CELL,(r+1)*CELL,(c+1)*CELL);
-
-        gc.setStroke(BACKGROUND_COLOR);
-        gc.setLineWidth(1);
-        gc.strokeLine(r*CELL,(c+1)*CELL,(r+1)*CELL,(c+1)*CELL);
-        gc.setStroke(GRID_COLOR);
-        gc.setLineWidth(1);
-        gc.strokeLine(r*CELL,(c+1)*CELL,(r+1)*CELL,(c+1)*CELL);
+        gc.strokeRect(x + 0.5 , y + 0.5, CELL, CELL);
     }
 }

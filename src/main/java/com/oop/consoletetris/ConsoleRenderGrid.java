@@ -24,7 +24,7 @@ public class ConsoleRenderGrid extends RenderGridAbstr {
         }
     }
     @Override
-    protected void render() {//отрисовка поля
+    protected void render() { // отрисовка поля
         for (int i = 0; i < ROWS; i++) {
             for (int j = 0; j < COLS; j++) {
                 switch (colourMatrix[i][j]) { // определяет цвет клетки и рисует её

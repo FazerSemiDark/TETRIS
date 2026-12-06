@@ -13,50 +13,42 @@ import javafx.util.Duration;
 import javafx.animation.Timeline;
 
 public class TetrisApplication extends Application {
-
-    private static final double MOVE_SPEED = 1;
-    Game GameObj;
-    RenderGrid RenderGridObj;
+    private static final Duration MOVE_SPEED = Duration.seconds(1);
+    private Timeline figureGravitationCycle;
+    Game gameObj;
+    RenderGrid renderGridObj;
 
     @Override
     public void start(Stage stage) {
-        RenderGridObj = new RenderGrid();//создаём реализацию RenderGrid
-        GameObj = new Game(20,10,RenderGridObj);
-        StackPane root = new StackPane(RenderGridObj.getCanvas());// тут оно как-то его создаёт, я хз
+        renderGridObj = new RenderGrid(); // создаём реализацию RenderGrid
+        gameObj = new Game(20,10, renderGridObj);
+        StackPane root = new StackPane(renderGridObj.getCanvas());// тут оно как-то его создаёт, я хз
         stage.setScene(new Scene(root));
         stage.show(); // вызов окна
-        GameObj.renderField(); // отрисовка поля
-        // цикл имитирующий гравитацию(снижение фигур)
-        Timeline FigureGravitationCycle = new Timeline(new KeyFrame(Duration.seconds(MOVE_SPEED), e ->{
-            GameObj.figureDowner();
-        }));
-        FigureGravitationCycle.setCycleCount(Timeline.INDEFINITE);
-        FigureGravitationCycle.play();
+        gameObj.renderField(); // отрисовка поля
+
+        setupGravity();
 
         // Взаимодействие с клавиатурой
-        stage.addEventFilter(KeyEvent.KEY_RELEASED, new EventHandler<KeyEvent>() {
+        stage.addEventFilter(KeyEvent.KEY_PRESSED, new EventHandler<KeyEvent>() {
             @Override
             public void handle(KeyEvent event) {
                 long time = System.nanoTime();
-                System.out.println(event.getCode());
-
+//                System.out.println(event.getCode());
                 if (event.getCode() == KeyCode.R) { // поворачивает фигуру на R
-                    GameObj.figureRotation();
+                    gameObj.figureRotation();
                     long time2 = System.nanoTime();
                     System.out.println(time2-time);
                     System.out.println();
                 }
                 if (event.getCode() == KeyCode.LEFT) { // двигает фигуру влево на клавишу LEFT
-                    GameObj.figureLefter();
+                    gameObj.figureLefter();
                 }
-                if (event.getCode() == KeyCode.RIGHT) { //двигает фигуру вправо на клавишу RIGHT
-                    GameObj.figureRighter();
+                if (event.getCode() == KeyCode.RIGHT) { // двигает фигуру вправо на клавишу RIGHT
+                    gameObj.figureRighter();
                 }
-                if (event.getCode() == KeyCode.SPACE) {//хард дроп
-                    int CycleExit = 0;
-                    while (CycleExit != 5) {
-                        CycleExit = GameObj.figureDowner();
-                    }
+                if (event.getCode() == KeyCode.SPACE) { // хард дроп
+                    gameObj.hardDrop();
                 }
             }
         });
@@ -64,13 +56,25 @@ public class TetrisApplication extends Application {
         stage.addEventFilter(KeyEvent.KEY_PRESSED, new EventHandler<KeyEvent>() {
             @Override
             public void handle(KeyEvent event) {
-                System.out.println(event.getCode());
-                if (event.getCode() == KeyCode.DOWN) { //снижает фигуру на DOWN
-                    GameObj.figureDowner();
+//                System.out.println(event.getCode());
+                if (event.getCode() == KeyCode.DOWN) { // снижает фигуру на DOWN
+                    gameObj.figureDowner();
                 }
             }
         });
 
+    }
+
+    // цикл имитирующий гравитацию (снижение фигур)
+    private void setupGravity() {
+        figureGravitationCycle = new Timeline(new KeyFrame(MOVE_SPEED, e -> {
+            gameObj.figureDowner();
+            if (gameObj.isGameOver()) {
+                figureGravitationCycle.stop();
+            }
+        }));
+        figureGravitationCycle.setCycleCount(Timeline.INDEFINITE);
+        figureGravitationCycle.play();
     }
 
 }
