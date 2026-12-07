@@ -3,7 +3,9 @@ package com.oop.tetris;
 import java.util.Random;
 
 public class Game {
-    private boolean gameOver;
+    private boolean gameOver = false; // проиграл или игрок
+    private int level = 1; // текущий уровень игры
+    private int countFullLines = 0; // счётчик очищенных линий игроком, когда достигает 10 обнуляется, но level + 1
 
     private final int[] figureBasePoint = {3, -2}; // точка, от которой строим фигуру
     private final int[] lastFigureBasePoint = {3, -2}; // предыдущее состояние этой точки
@@ -23,17 +25,20 @@ public class Game {
     // Служебный индекс для цикла отрисовки
     private final int[] pointIndex = {0};
 
-    private final TetrisGrid TetrisGridObj;
+    private final TetrisGrid tetrisGridObj;
 
     public Game(int rows, int columns, RenderGridAbstr render_grid) { // передаём размер поля и реализацию RenderGrid
-        TetrisGridObj = new TetrisGrid(rows,columns,render_grid);
+        tetrisGridObj = new TetrisGrid(rows,columns,render_grid);
         createFigure();
         lastXCoords = new int[4];
-        gameOver = false;
     }
 
     public boolean isGameOver() {
         return gameOver;
+    }
+
+    public int getLevel() {
+        return level;
     }
 
     // Создаёт новую фигуру
@@ -77,7 +82,7 @@ public class Game {
 
     // Отрисовывает игровое поле
     public void renderField() {
-        TetrisGridObj.makeField();
+        tetrisGridObj.makeField();
     }
 
     private void saveLastPosition() {
@@ -201,7 +206,7 @@ public class Game {
     private void figureDraw(int[] currentXCoords, int[] currentYCoords, int iterationMax) {
         for (int i = 0; i < iterationMax; i++) {
             if (yCoords[i] >= 0) {
-                TetrisGridObj.setFillCell(currentXCoords[i], currentYCoords[i], figure.colour);
+                tetrisGridObj.setFillCell(currentXCoords[i], currentYCoords[i], figure.colour);
             }
         }
     }
@@ -217,10 +222,10 @@ public class Game {
 
     private void clearLastPoints(int[] lastXCoords, int[] lastYCoords) {
         for (int i = 0; i < countFillCells; i++) {
-            if (lastYCoords[i] < 0 || lastXCoords[i] < 0 || lastXCoords[i] >= TetrisGridObj.cols) {
+            if (lastYCoords[i] < 0 || lastXCoords[i] < 0 || lastXCoords[i] >= tetrisGridObj.cols) {
                 break;
             }
-            TetrisGridObj.setEmptyCell(lastXCoords[i], lastYCoords[i]);
+            tetrisGridObj.setEmptyCell(lastXCoords[i], lastYCoords[i]);
         }
     }
 
@@ -230,13 +235,13 @@ public class Game {
                 pointIndex[0] = i;
                 return true;
             }
-            if (yCoords[i] >= TetrisGridObj.rows) {
+            if (yCoords[i] >= tetrisGridObj.rows) {
                 return true;
             }
-            if (xCoords[i] < 0 || xCoords[i] > TetrisGridObj.cols-1) {
+            if (xCoords[i] < 0 || xCoords[i] > tetrisGridObj.cols-1) {
                 return true;
             }
-            if (TetrisGridObj.isFull(xCoords[i], yCoords[i])) {
+            if (tetrisGridObj.isFull(xCoords[i], yCoords[i])) {
                 return true;
             }
         }
@@ -251,6 +256,7 @@ public class Game {
     }
 
     private void clearLines() {
+        // Проверяем не вышла ли какая-нибудь точка фигуры за пределы игрового поля
         for (int i = 0; i < countFillCells; i++) {
             if (yCoords[i] < 0) {
                 gameOver = true;
@@ -260,13 +266,20 @@ public class Game {
         }
 
         int y;
-
+        // Проверяем нет ли полных линий в тех точках, в которых зафиксировалась фигура
         for (int j = 0; j < countFillCells; j++) {
             y = lastYCoords[j];
-            while (TetrisGridObj.lineIsFull(y)) {
-                TetrisGridObj.setEmptyLine(y);
-                for (int i = y - 1; i >= 0; i--) {
-                    TetrisGridObj.replaceLine(i, i + 1);
+            while (tetrisGridObj.lineIsFull(y)) { // пока есть полные линии в точках, где зафиксировалась фигура
+                tetrisGridObj.setEmptyLine(y); // очищаем линии
+                for (int i = y - 1; i >= 0; i--) { // после очистки сдвигаем все линии, что были выше вниз на одну
+                    tetrisGridObj.replaceLine(i, i + 1);
+                }
+
+                countFullLines++;
+                if (countFullLines >= 10) { // проверяем достаточно ли игрок очистил линий для повышения уровня
+                    level++;
+                    System.out.println("Current game level: " + level);
+                    countFullLines = 0;
                 }
             }
         }
