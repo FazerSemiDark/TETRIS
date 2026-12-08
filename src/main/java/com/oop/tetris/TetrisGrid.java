@@ -38,7 +38,12 @@
             grid[x][y] = CellState.EMPTY;
             renderGrid.setEmptyCell(x, y);
         }
-
+        public void setScores(int scores){
+            renderGrid.renderScores(scores);
+        }
+        public void setCombs(boolean hasCombs,int comb) {
+            renderGrid.renderCombs(hasCombs,comb);
+        }
         // Проверяем заполнена ли ячейка
         public boolean isFull(int x, int y) {
             return !grid[x][y].isEmpty();

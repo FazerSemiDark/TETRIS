@@ -8,8 +8,12 @@ import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonType;
 import javafx.scene.paint.Color;
+import javafx.scene.text.Font;
+import javafx.scene.text.FontPosture;
+import javafx.scene.text.FontWeight;
 
 import java.awt.*;
+import java.math.BigInteger;
 import java.util.Optional;
 
 public class RenderGrid extends RenderGridAbstr {
@@ -51,10 +55,39 @@ public class RenderGrid extends RenderGridAbstr {
     protected void render() {
         gc.setFill(BACKGROUND_COLOR);
         gc.fillRect(0, 0, canvas.getWidth(), canvas.getHeight());
-
+        renderScores();
         drawGrid(); // рисуем сетку
     }
-
+    protected void renderScores() {
+        renderScores(0);//1 000 000 000
+    }
+    @Override
+    protected void renderScores(int scores){
+        gc.setFill(BACKGROUND_COLOR);
+        gc.fillRect(COLS * CELL+52, 100, 120, 50);
+        String strScores = Integer.toString(scores);
+        gc.setFill(Color.ANTIQUEWHITE);
+        System.out.println(gc.getFont());
+        gc.setFont(Font.font("Book Antiqua", FontWeight.EXTRA_LIGHT, FontPosture.ITALIC,32));
+        gc.fillText("СЧЁТ: ",COLS * CELL+52,100,100);
+        gc.fillText(strScores,(COLS * CELL+90)-13*strScores.length()/2,150,500);
+    }
+    @Override
+    protected void renderCombs(boolean hasCombs,int comb){
+        if(hasCombs){
+            gc.setFill(BACKGROUND_COLOR);
+            gc.fillRect(COLS * CELL+52, 200, 120, 50);
+            String strComb = "КОМБО X" + Integer.toString(comb);
+            gc.setFill(Color.BLANCHEDALMOND);
+            //System.out.println(gc.getFont());
+            gc.setFont(Font.font("Book Antiqua", FontWeight.EXTRA_LIGHT, FontPosture.ITALIC,32));
+            gc.fillText(strComb,COLS * CELL+52,250,100);
+        }
+        else {
+            gc.setFill(BACKGROUND_COLOR);
+            gc.fillRect(COLS * CELL+52, 200, 120, 50);
+        }
+    };
     // Метод для рисования сетки между клетками
     private void drawGrid() {
         gc.setStroke(GRID_COLOR);

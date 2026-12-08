@@ -69,4 +69,8 @@ public class ConsoleRenderGrid extends RenderGridAbstr {
     protected void setEmptyCell(int r, int c) { // очищает клетку
         colourMatrix[c][r] = CellState.EMPTY;
     }
+    @Override
+    protected void renderScores(int scores){};
+    @Override
+    protected void renderCombs(boolean hasCombs,int Comb){};
 }
