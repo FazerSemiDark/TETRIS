@@ -10,14 +10,16 @@ public class ConsoleApplication {
     static ConsoleRenderGrid RenderGridObj;
     static String input = "";
     private static final long MOVE_SPEED = 1;
+    static boolean StopGameFlag = false;
 
     public static void main(String[] args) {
         Scanner scan = new Scanner(System.in);
         RenderGridObj = new ConsoleRenderGrid(); // создаём реализацию RenderGrid
         gameObj = new Game(20,10, RenderGridObj);
-        Thread inputThread = new Thread(() -> { // поток ввода
+        Runnable inputRun = () -> { // поток ввода
             while (!gameObj.isGameOver()) {
                 input = scan.next();
+                if(gameObj.isGameOver()) break;
                 switch(input){
                     case "a": // на клавишу a влево
                     case "ф": // на клавишу a влево
@@ -44,19 +46,49 @@ public class ConsoleApplication {
                 }
                 RenderGridObj.render(); // отрисовка поля
             }
-        });
+            System.out.println();
+            //return;
+        };
 
+        Runnable GameRun = () -> {
+            while (!gameObj.isGameOver()) {
+                RenderGridObj.render(); // отрисовка поля
+                try {
+                    TimeUnit.SECONDS.sleep(MOVE_SPEED); // задержка отрисовки/скорость падения фигур
+                } catch (InterruptedException e) {
+                    System.out.println("InterruptedException");
+                }
+
+                gameObj.figureDowner(); // падение фигуры
+            }
+            RenderGridObj.render();
+            System.out.println("Хотите начать заново?(y/n)");
+        };
+
+        Thread inputThread = new Thread(inputRun);
+        Thread GameThread = new Thread(GameRun);
         inputThread.start();
-        while (!gameObj.isGameOver()) {
-            RenderGridObj.render(); // отрисовка поля
-            try {
-                TimeUnit.SECONDS.sleep(MOVE_SPEED); // задержка отрисовки/скорость падения фигур
+        GameThread.start();
+        while(true){
+            if(!inputThread.isAlive()){
+                System.out.println(input);
+                if(input.equals("n")) break;
+                else if(input.equals("y")){
+                    RenderGridObj = new ConsoleRenderGrid();
+                    gameObj = new Game(20,10, RenderGridObj);
+                    inputThread = new Thread(inputRun);
+                    GameThread = new Thread(GameRun);
+                    inputThread.start();
+                    GameThread.start();
+                }
+                else {
+                    System.out.println("Хотите начать заново?(y/n)");
+                    input = scan.next();
+                }
             }
-            catch (InterruptedException e) {
-                System.out.println("InterruptedException");
-            }
-
-            gameObj.figureDowner(); // падение фигуры
         }
+
+
     }
+
 }

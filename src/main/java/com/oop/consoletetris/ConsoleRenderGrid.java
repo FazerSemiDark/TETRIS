@@ -9,7 +9,11 @@ public class ConsoleRenderGrid extends RenderGridAbstr {
     private final int ROWS;
     private final int COLS;
 
-    private final CellState[][] colourMatrix; // матрица цветов клеток
+    private final CellState[][] colourMatrix;// матрица цветов клеток
+
+    private int score=0;
+    private int combination=0;
+    private boolean hasCombination = false;
 
     public ConsoleRenderGrid() {
         this(20,10);
@@ -24,7 +28,14 @@ public class ConsoleRenderGrid extends RenderGridAbstr {
         }
     }
     @Override
-    protected void render() { // отрисовка поля
+    protected void render() {// отрисовка поля
+        System.out.print("ОЧКИ: ");
+        System.out.println(score);
+        if(hasCombination){
+            System.out.print("КОМБО ");
+            System.out.print(combination);
+            System.out.println("X ");
+        }
         for (int i = 0; i < ROWS; i++) {
             for (int j = 0; j < COLS; j++) {
                 switch (colourMatrix[i][j]) { // определяет цвет клетки и рисует её
@@ -70,7 +81,12 @@ public class ConsoleRenderGrid extends RenderGridAbstr {
         colourMatrix[c][r] = CellState.EMPTY;
     }
     @Override
-    protected void renderScores(int scores){};
+    protected void renderScores(int scores){
+        score = scores;
+    };
     @Override
-    protected void renderCombs(boolean hasCombs,int Comb){};
+    protected void renderCombs(boolean hasCombs,int Comb){
+        hasCombination = hasCombs;
+        combination = Comb;
+    };
 }
