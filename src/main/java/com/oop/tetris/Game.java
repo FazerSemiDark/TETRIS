@@ -1,5 +1,6 @@
 package com.oop.tetris;
 
+import java.util.Arrays;
 import java.util.Random;
 
 public class Game {
@@ -50,16 +51,6 @@ public class Game {
     private void createFigure() {
         System.out.println("НОВАЯ ФИГУРА");
         Random random = new Random();
-
-//        // Для проверок
-//        int number = random.nextInt(2);
-//        switch (number) {
-//            case 0: figure = new O();
-//            break;
-//            case 1: figure = new I();
-//            break;
-//        }
-
         int number = random.nextInt(7);
         switch (number) {
             case 0: figure = new T();
@@ -83,6 +74,38 @@ public class Game {
         saveLastPosition();
         figureBasePoint[0] = 3;
         figureBasePoint[1] = -2;
+    }
+    //создать определенную фигуру
+    protected void createFigure(int num){
+        switch (num) {
+            case 0: figure = new T();
+                break;
+            case 1: figure = new S();
+                break;
+            case 2: figure = new Z();
+                break;
+            case 3: figure = new J();
+                break;
+            case 4: figure = new L();
+                break;
+            case 5: figure = new O();
+                break;
+            case 6: figure = new I();
+                break;
+        }
+
+        countFillCells = figure.getCountFillCells(); // Узнаём из скольки клеток состоит полученная фигура
+        figureCoords = figure.getIdxL();
+        saveLastPosition();
+        figureBasePoint[0] = 3;
+        figureBasePoint[1] = -2;
+    }
+
+    protected int[][] GetGlobalCoords(){
+        int[][] GlobalCoords = new int[2][4];
+        GlobalCoords[0] = Arrays.copyOf(xCoords,4);
+        GlobalCoords[1] = Arrays.copyOf(yCoords,4);
+        return GlobalCoords;
     }
 
     // Отрисовывает игровое поле
