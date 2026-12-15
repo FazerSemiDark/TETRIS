@@ -1,6 +1,7 @@
 package com.oop.javafx;
 
 import com.oop.tetris.Game;
+import com.oop.tetris.GameSeeds;
 import javafx.animation.KeyFrame;
 import javafx.application.Application;
 import javafx.application.Platform;
@@ -22,46 +23,77 @@ public class TetrisApplication extends Application {
     Game gameObj;
     RenderGrid renderGridObj;
 
+    boolean MenuControl = true;
     @Override
     public void start(Stage stage) {
         System.out.println("Тут задаётся начальная скорость");
         renderGridObj = new RenderGrid(); // создаём реализацию RenderGrid
         renderGridObj.setOnRestart(this::startNewGame);
 
-        startNewGame();
+
+
+//        startNewGame();
 
         StackPane root = new StackPane(renderGridObj.getCanvas());// тут оно как-то его создаёт, я хз
         stage.setScene(new Scene(root));
         stage.show(); // вызов окна
 
-        gameObj.renderField(); // отрисовка поля
 
-        setupGravity();
+        renderGridObj.renderMenu();
+
+        //startNewGame();
+        //gameObj.renderField(); // отрисовка поля
+        //setupGravity();
 
         // Взаимодействие с клавиатурой
         stage.addEventFilter(KeyEvent.KEY_PRESSED, new EventHandler<KeyEvent>() {
             @Override
             public void handle(KeyEvent event) {
                 long time = System.nanoTime();
-                if (event.getCode() == KeyCode.R) { // поворачивает фигуру на R
+                if (event.getCode() == KeyCode.R) {// поворачивает фигуру на R
                     gameObj.figureRotation();
-                    long time2 = System.nanoTime();
-//                    System.out.println(time2-time);
-//                    System.out.println();
+
                 }
-                if (event.getCode() == KeyCode.LEFT) { // двигает фигуру влево на клавишу LEFT
-                    gameObj.figureLefter();
+                if (event.getCode() == KeyCode.LEFT) {
+                    if(!MenuControl) gameObj.figureLefter();// двигает фигуру влево на клавишу LEFT
                 }
                 if (event.getCode() == KeyCode.RIGHT) { // двигает фигуру вправо на клавишу RIGHT
-                    gameObj.figureRighter();
+                    if(!MenuControl) gameObj.figureRighter();
                 }
                 if (event.getCode() == KeyCode.SPACE) { // хард дроп
-                    gameObj.hardDrop();
+                    if(!MenuControl) gameObj.hardDrop();
                 }
-                if (event.getCode() == KeyCode.DOWN) { // снижает фигуру на DOWN
-                    gameObj.figureDowner();
+                if (event.getCode() == KeyCode.DOWN) {// снижает фигуру на DOWN
+                    if(MenuControl){
+                        renderGridObj.changeTheCursor();
+                    }
+                    else {
+                        gameObj.figureDowner();
+                    }
                 }
             }
+        });
+        stage.addEventFilter(KeyEvent.KEY_RELEASED, new EventHandler<KeyEvent>() {
+                    @Override
+                    public void handle(KeyEvent event) {
+                        if (event.getCode() == KeyCode.SPACE && MenuControl) {
+                            MenuControl = false;
+                            int cursorIdx = renderGridObj.GetMenuCursor();
+                            switch(cursorIdx){
+                                case 0:
+                                    startNewGame();
+                                    gameObj.renderField();
+                                    setupGravity();
+                                    break;
+                                case 1:
+                                    startSeedsGame();
+                                    gameObj.renderField();
+                                    setupGravity();
+                                    break;
+                            }
+                        }
+                    }
+
         });
     }
 
@@ -74,6 +106,13 @@ public class TetrisApplication extends Application {
         gameObj = new Game(20, 10, renderGridObj);
         gameObj.renderField(); // перерисовать пустое поле
         setupGravity();
+    }
+    private void startSeedsGame() {
+        currentGameLevel = 1;
+        moveSpeed = INITIAL_SPEED;
+
+        gameObj = new GameSeeds(20, 10, renderGridObj,2);
+        gameObj.renderField();
     }
 
     // Цикл имитирующий гравитацию (снижение фигур)

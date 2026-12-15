@@ -1,6 +1,7 @@
 package com.oop.javafx;
 
 import com.oop.tetris.CellState;
+import com.oop.tetris.Game;
 import com.oop.tetris.RenderGridAbstr;
 import javafx.application.Platform;
 import javafx.scene.canvas.Canvas;
@@ -11,9 +12,10 @@ import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontPosture;
 import javafx.scene.text.FontWeight;
+import javafx.scene.transform.Affine;
+import javafx.scene.transform.Rotate;
 
 import java.awt.*;
-import java.math.BigInteger;
 import java.util.Optional;
 
 public class RenderGrid extends RenderGridAbstr {
@@ -28,6 +30,8 @@ public class RenderGrid extends RenderGridAbstr {
     private final Color GRID_COLOR = new Color(0.5, 0.5, 0.5, 1);
 
     private Runnable onRestart;
+
+    private int menuCursorIdx = 0;
 
     public void setOnRestart(Runnable onRestart) {
         this.onRestart = onRestart;
@@ -50,6 +54,109 @@ public class RenderGrid extends RenderGridAbstr {
         return canvas;
     }
 
+    protected void renderMenu() {
+        gc.setFill(BACKGROUND_COLOR);
+        gc.fillRect(0, 0, canvas.getWidth(), canvas.getHeight());
+
+        gc.setFill(Color.RED);
+        gc.fillRect(45, 50, 25, 105);
+        gc.fillRect(18, 50, 80, 25);
+
+        gc.setFill(Color.ORANGE);
+        gc.fillRect(125, 50, 25, 80);
+        gc.fillRect(125, 50, 50, 25);
+        gc.fillRect(125, 90, 50, 25);
+        gc.fillRect(125, 130, 50, 25);
+
+        gc.setFill(Color.YELLOW);
+        gc.fillRect(234, 50, 25, 105);
+        gc.fillRect(206, 50, 80, 25);
+
+        gc.setFill(Color.GREEN);
+        gc.fillRect(315, 50, 25, 105);
+        gc.fillRect(315, 50, 50, 25);
+        gc.fillRect(364, 50, 25, 55);
+        gc.fillRect(315, 80, 50, 25);
+
+        gc.setFill(Color.BLUE);
+        gc.fillRect(406, 50, 25, 105);
+
+        gc.setFill(Color.PURPLE);
+        gc.fillRect(468,50,50,25);
+        gc.save();
+        gc.translate(468, 50);
+        gc.rotate(55);
+        gc.fillRect(0, 0, 100, 25);
+        gc.restore();
+        gc.fillRect(453,130,70,25);
+
+        gc.setFill(Color.CRIMSON);
+        gc.setFont(Font.font("Book Antiqua", FontWeight.EXTRA_BOLD, FontPosture.ITALIC,100));
+        gc.fillText("АРКАДА",50,300,500);
+
+        gc.setFill(Color.BLANCHEDALMOND);
+        gc.setFont(Font.font("Book Antiqua", FontWeight.EXTRA_BOLD, FontPosture.ITALIC,100));
+        gc.fillText("СОРЕВНОВАТЕЛЬНЫЙ",10,450,500);
+
+        gc.setFill(Color.BLANCHEDALMOND);
+        gc.setFont(Font.font("Book Antiqua", FontWeight.EXTRA_BOLD, FontPosture.ITALIC,100));
+        gc.fillText("ВЫЙТИ",60,600,500);
+    }
+    protected void changeTheCursor(){
+        switch(menuCursorIdx) {
+            case 0:
+                gc.setFill(BACKGROUND_COLOR);
+                gc.fillRect(0, 210, 510, 150);
+
+                gc.setFill(Color.BLANCHEDALMOND);
+                gc.setFont(Font.font("Book Antiqua", FontWeight.EXTRA_BOLD, FontPosture.ITALIC, 100));
+                gc.fillText("АРКАДА", 50, 300, 500);
+
+                gc.setFill(BACKGROUND_COLOR);
+                gc.fillRect(0, 310, 510, 150);
+
+                gc.setFill(Color.CRIMSON);
+                gc.setFont(Font.font("Book Antiqua", FontWeight.EXTRA_BOLD, FontPosture.ITALIC,100));
+                gc.fillText("СОРЕВНОВАТЕЛЬНЫЙ",10,450,500);
+                break;
+            case 1:
+                gc.setFill(BACKGROUND_COLOR);
+                gc.fillRect(0, 310, 510, 150);
+
+                gc.setFill(Color.BLANCHEDALMOND);
+                gc.setFont(Font.font("Book Antiqua", FontWeight.EXTRA_BOLD, FontPosture.ITALIC,100));
+                gc.fillText("СОРЕВНОВАТЕЛЬНЫЙ",10,450,500);
+
+                gc.setFill(BACKGROUND_COLOR);
+                gc.fillRect(0, 510, 510, 150);
+
+                gc.setFill(Color.CRIMSON);
+                gc.setFont(Font.font("Book Antiqua", FontWeight.EXTRA_BOLD, FontPosture.ITALIC,100));
+                gc.fillText("ВЫЙТИ",60,600,500);
+                break;
+            case 2:
+                gc.setFill(BACKGROUND_COLOR);
+                gc.fillRect(0, 510, 510, 150);
+
+                gc.setFill(Color.BLANCHEDALMOND);
+                gc.setFont(Font.font("Book Antiqua", FontWeight.EXTRA_BOLD, FontPosture.ITALIC,100));
+                gc.fillText("ВЫЙТИ",60,600,500);
+
+                gc.setFill(BACKGROUND_COLOR);
+                gc.fillRect(0, 210, 510, 150);
+
+                gc.setFill(Color.CRIMSON);
+                gc.setFont(Font.font("Book Antiqua", FontWeight.EXTRA_BOLD, FontPosture.ITALIC, 100));
+                gc.fillText("АРКАДА", 50, 300, 500);
+                break;
+
+        }
+        if(menuCursorIdx == 2) menuCursorIdx=-1;
+        menuCursorIdx++;
+    }
+    protected int GetMenuCursor() {
+        return menuCursorIdx;
+    }
     // Заливка фона
     @Override
     protected void render() {

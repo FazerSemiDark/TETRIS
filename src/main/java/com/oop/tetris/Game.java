@@ -48,7 +48,7 @@ public class Game {
     }
 
     // Создаёт новую фигуру
-    private void createFigure() {
+    protected void createFigure() {
         System.out.println("НОВАЯ ФИГУРА");
         Random random = new Random();
         int number = random.nextInt(7);
@@ -221,6 +221,7 @@ public class Game {
                 initGlobalCoords();
                 figureDraw(xCoords, yCoords, countFillCells);
                 clearLines();
+                createFigure();
                 return true;
             }
         }
@@ -331,7 +332,7 @@ public class Game {
         }
         TotalScores += (int)(score*ScoresMod) + (int)((int)(yCoords[3]/2.5)*ScoresMod);//добавляем к общему колличеству очки за очистку линий и проёденное фигурой расстояние
         tetrisGridObj.setScores(TotalScores);//отображаем очки
-        createFigure();
+
     }
 
 
