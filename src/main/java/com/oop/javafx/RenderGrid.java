@@ -237,7 +237,7 @@ public class RenderGrid extends RenderGridAbstr {
                 break;
         }
 
-        gc.fillRect(c * CELL, r * CELL, CELL, CELL);
+        gc.fillRect(c * CELL + 1.5, r * CELL + 1.5, CELL - 2, CELL - 2);
     }
 
     // Метод убирает определённой клетки на определённых координатах

@@ -30,20 +30,11 @@ public class TetrisApplication extends Application {
         renderGridObj = new RenderGrid(); // создаём реализацию RenderGrid
         renderGridObj.setOnRestart(this::startNewGame);
 
-
-
-//        startNewGame();
-
         StackPane root = new StackPane(renderGridObj.getCanvas());// тут оно как-то его создаёт, я хз
         stage.setScene(new Scene(root));
         stage.show(); // вызов окна
 
-
         renderGridObj.renderMenu();
-
-        //startNewGame();
-        //gameObj.renderField(); // отрисовка поля
-        //setupGravity();
 
         // Взаимодействие с клавиатурой
         stage.addEventFilter(KeyEvent.KEY_PRESSED, new EventHandler<KeyEvent>() {
@@ -73,27 +64,28 @@ public class TetrisApplication extends Application {
                 }
             }
         });
-        stage.addEventFilter(KeyEvent.KEY_RELEASED, new EventHandler<KeyEvent>() {
-                    @Override
-                    public void handle(KeyEvent event) {
-                        if (event.getCode() == KeyCode.SPACE && MenuControl) {
-                            MenuControl = false;
-                            int cursorIdx = renderGridObj.GetMenuCursor();
-                            switch(cursorIdx){
-                                case 0:
-                                    startNewGame();
-                                    gameObj.renderField();
-                                    setupGravity();
-                                    break;
-                                case 1:
-                                    startSeedsGame();
-                                    gameObj.renderField();
-                                    setupGravity();
-                                    break;
-                            }
-                        }
-                    }
 
+        stage.addEventFilter(KeyEvent.KEY_RELEASED, new EventHandler<KeyEvent>() {
+            @Override
+            public void handle(KeyEvent event) {
+                if (event.getCode() == KeyCode.SPACE && MenuControl) {
+                    MenuControl = false;
+                    int cursorIdx = renderGridObj.GetMenuCursor();
+                    switch (cursorIdx) {
+                        case 0:
+                            startNewGame();
+                            gameObj.renderField();
+                            setupGravity();
+                            break;
+                        case 1:
+                            startSeedsGame();
+                            gameObj.renderField();
+                            setupGravity();
+                            break;
+
+                    }
+                }
+            }
         });
     }
 
@@ -107,6 +99,7 @@ public class TetrisApplication extends Application {
         gameObj.renderField(); // перерисовать пустое поле
         setupGravity();
     }
+
     private void startSeedsGame() {
         currentGameLevel = 1;
         moveSpeed = INITIAL_SPEED;
