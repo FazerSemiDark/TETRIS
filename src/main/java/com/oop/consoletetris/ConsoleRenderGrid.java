@@ -10,10 +10,13 @@ public class ConsoleRenderGrid extends RenderGridAbstr {
     private final int COLS;
 
     private final CellState[][] colourMatrix;// матрица цветов клеток
+    private final CellState[][] colourMatrixMp;
 
     private int score=0;
     private int combination=0;
     private boolean hasCombination = false;
+
+    private boolean multiplayerOn;
 
     public ConsoleRenderGrid() {
         this(20,10);
@@ -26,7 +29,17 @@ public class ConsoleRenderGrid extends RenderGridAbstr {
         for (CellState[] row : colourMatrix) {
             Arrays.fill(row, CellState.EMPTY);
         }
+
+        this.colourMatrixMp = new CellState[ROWS][COLS];
+        for (CellState[] row : colourMatrixMp) {
+            Arrays.fill(row, CellState.EMPTY);
+        }
     }
+
+    @Override
+    protected void SetMultiplayer(boolean mpOn){
+        multiplayerOn = mpOn;
+    };
     @Override
     protected void render() {// отрисовка поля
         System.out.print("ОЧКИ: ");
@@ -36,6 +49,12 @@ public class ConsoleRenderGrid extends RenderGridAbstr {
             System.out.print(combination);
             System.out.println("X ");
         }
+        if(multiplayerOn) renderFieldMp();
+        else renderField();
+
+    }
+
+    private void renderField(){
         for (int i = 0; i < ROWS; i++) {
             for (int j = 0; j < COLS; j++) {
                 switch (colourMatrix[i][j]) { // определяет цвет клетки и рисует её
@@ -70,6 +89,81 @@ public class ConsoleRenderGrid extends RenderGridAbstr {
         }
         System.out.println();
         System.out.println();
+    }
+
+    private void renderFieldMp() {
+        for (int i = 0; i < ROWS; i++) {
+            for (int j = 0; j < COLS; j++) {
+                printOnlineMatrixCell(i,j);
+                System.out.print(' ');
+            }
+            System.out.print("  ");
+            for(int j = 0;j<COLS;j++) {
+                printLocalMatrixCell(i,j);
+                System.out.print(' ');
+            }
+            System.out.println();
+        }
+        System.out.println();
+        System.out.println();
+    }
+
+    private void printOnlineMatrixCell(int i,int j) {
+        switch (colourMatrixMp[i][j]) {
+            case RED:
+                System.out.print("\u001B[1;41m"+"\u001B[1;31m"+1+"\u001B[0m");
+                break;
+            case ORANGE:
+                System.out.print("\u001B[1;47m"+"\u001B[1;37m"+1+"\u001B[0m");
+                break;
+            case YELLOW:
+                System.out.print("\u001B[1;43m"+"\u001B[1;33m"+1+"\u001B[0m");
+                break;
+            case GREEN:
+                System.out.print("\u001B[1;42m"+"\u001B[1;32m"+1+"\u001B[0m");
+                break;
+            case LIGHT_BLUE:
+                System.out.print("\u001B[1;46m"+"\u001B[1;36m"+1+"\u001B[0m");
+                break;
+            case BLUE:
+                System.out.print("\u001B[1;44m"+"\u001B[1;34m"+1+"\u001B[0m");
+                break;
+            case VIOLET:
+                System.out.print("\u001B[1;45m"+"\u001B[1;35m"+1+"\u001B[0m");
+                break;
+            default:
+                System.out.print(0);
+                break;
+        }
+    }
+
+    private void printLocalMatrixCell(int i,int j){
+        switch (colourMatrix[i][j]) { // определяет цвет клетки и рисует её
+            case RED:
+                System.out.print("\u001B[1;41m"+"\u001B[1;31m"+1+"\u001B[0m");
+                break;
+            case ORANGE:
+                System.out.print("\u001B[1;47m"+"\u001B[1;37m"+1+"\u001B[0m");
+                break;
+            case YELLOW:
+                System.out.print("\u001B[1;43m"+"\u001B[1;33m"+1+"\u001B[0m");
+                break;
+            case GREEN:
+                System.out.print("\u001B[1;42m"+"\u001B[1;32m"+1+"\u001B[0m");
+                break;
+            case LIGHT_BLUE:
+                System.out.print("\u001B[1;46m"+"\u001B[1;36m"+1+"\u001B[0m");
+                break;
+            case BLUE:
+                System.out.print("\u001B[1;44m"+"\u001B[1;34m"+1+"\u001B[0m");
+                break;
+            case VIOLET:
+                System.out.print("\u001B[1;45m"+"\u001B[1;35m"+1+"\u001B[0m");
+                break;
+            default:
+                System.out.print(0);
+                break;
+        }
     }
 
     @Override

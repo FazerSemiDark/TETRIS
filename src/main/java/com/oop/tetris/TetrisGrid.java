@@ -22,6 +22,10 @@
             }
         }
 
+        protected void setMp(){
+            renderGrid.SetMultiplayer(true);
+        }
+
         protected void makeField(){
             renderGrid.render();
         }

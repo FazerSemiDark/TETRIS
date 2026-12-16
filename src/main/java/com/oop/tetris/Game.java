@@ -33,8 +33,9 @@ public class Game {
 
     private final TetrisGrid tetrisGridObj;
 
-    public Game(int rows, int columns, RenderGridAbstr render_grid) { // передаём размер поля и реализацию RenderGrid
+    public Game(int rows, int columns, RenderGridAbstr render_grid,boolean mpOn) {// передаём размер поля и реализацию RenderGrid
         tetrisGridObj = new TetrisGrid(rows,columns,render_grid);
+        if(mpOn) tetrisGridObj.setMp();
         createFigure();
         lastXCoords = new int[4];
     }
