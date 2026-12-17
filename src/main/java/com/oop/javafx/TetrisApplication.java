@@ -1,7 +1,6 @@
 package com.oop.javafx;
 
 import com.oop.tetris.Game;
-import com.oop.tetris.GameSeeds;
 import javafx.animation.KeyFrame;
 import javafx.application.Application;
 import javafx.application.Platform;
@@ -24,13 +23,13 @@ public class TetrisApplication extends Application {
     RenderGrid renderGridObj;
 
     boolean MenuControl = true;
+
     @Override
     public void start(Stage stage) {
         System.out.println("Тут задаётся начальная скорость");
         renderGridObj = new RenderGrid(); // создаём реализацию RenderGrid
-        //renderGridObj.setOnRestart(this::startNewGame);
 
-        StackPane root = new StackPane(renderGridObj.getCanvas());// тут оно как-то его создаёт, я хз
+        StackPane root = new StackPane(renderGridObj.getCanvas());
         stage.setScene(new Scene(root));
         stage.show(); // вызов окна
 
@@ -40,70 +39,64 @@ public class TetrisApplication extends Application {
         stage.addEventFilter(KeyEvent.KEY_PRESSED, new EventHandler<KeyEvent>() {
             @Override
             public void handle(KeyEvent event) {
-                System.out.println(event.getCode());
+//                System.out.println(event.getCode());
                 long time = System.nanoTime();
 
-                if (event.getCode() == KeyCode.R) {// поворачивает фигуру на R
+                if (event.getCode() == KeyCode.R) { // поворачивает фигуру на R
                     gameObj.figureRotation();
 
                 }
                 if (event.getCode() == KeyCode.LEFT) {
-                    if(!MenuControl) gameObj.figureLefter();// двигает фигуру влево на клавишу LEFT
+                    if (!MenuControl) gameObj.figureLefter(); // двигает фигуру влево на клавишу LEFT
                 }
                 if (event.getCode() == KeyCode.RIGHT) { // двигает фигуру вправо на клавишу RIGHT
-                    if(!MenuControl) gameObj.figureRighter();
+                    if (!MenuControl) gameObj.figureRighter();
                 }
                 if (event.getCode() == KeyCode.SPACE) { // хард дроп
-                    if(!MenuControl) gameObj.hardDrop();
+                    if (!MenuControl) gameObj.hardDrop();
                 }
-                if (event.getCode() == KeyCode.DOWN) {// снижает фигуру на DOWN
-                    if(MenuControl){
+                if (event.getCode() == KeyCode.DOWN) { // снижает фигуру на DOWN
+                    if (MenuControl) {
                         renderGridObj.changeTheCursor();
-                    }
-                    else {
+                    } else {
                         gameObj.figureDowner();
                     }
                 }
             }
         });
         stage.addEventFilter(KeyEvent.KEY_RELEASED, new EventHandler<KeyEvent>() {
-                    @Override
-                    public void handle(KeyEvent event) {
-                        if (event.getCode() == KeyCode.SPACE && MenuControl) {
+            @Override
+            public void handle(KeyEvent event) {
+                if (event.getCode() == KeyCode.SPACE && MenuControl) {
 
-                            MenuControl = false;
-                            int cursorIdx = renderGridObj.GetMenuCursor();
-                            switch(cursorIdx){
-                                case 0://первая позиция курсора
-                                    switch (renderGridObj.getThePageIdx()) {
-                                        case 0://если на первом окне
-                                            startNewGame();
-                                            break;
-                                        case 1:
-                                            renderGridObj.ResizeWindow();
-                                            stage.setWidth(renderGridObj.getCanvas().getWidth());
-                                            startSeedsGame();
-                                            break;
-                                    }
-                                    //setupGravity();
+                    MenuControl = false;
+                    int cursorIdx = renderGridObj.GetMenuCursor();
+                    switch (cursorIdx) {
+                        case 0: // первая позиция курсора
+                            switch (renderGridObj.getThePageIdx()) {
+                                case 0: // если на первом окне
+                                    startNewGame();
                                     break;
-                                case 1://вторая позиция курсора
-                                    renderGridObj.changeThePage();
-                                    MenuControl = true;
-                                    switch (renderGridObj.getThePageIdx()) {
-                                        case 1:
-                                            renderGridObj.RenderSeedsChange();
-                                            break;
-
-                                    }
-//                                    startSeedsGame();
-//                                    gameObj.renderField();
-                                    //setupGravity();
+                                case 1:
+                                    renderGridObj.ResizeWindow();
+                                    stage.setWidth(renderGridObj.getCanvas().getWidth());
+                                    startSeedsGame();
                                     break;
                             }
-                        }
-                    }
+                            break;
+                        case 1: // вторая позиция курсора
+                            renderGridObj.changeThePage();
+                            MenuControl = true;
+                            switch (renderGridObj.getThePageIdx()) {
+                                case 1:
+                                    renderGridObj.RenderSeedsChange();
+                                    break;
 
+                            }
+                            break;
+                    }
+                }
+            }
         });
     }
 
@@ -115,7 +108,7 @@ public class TetrisApplication extends Application {
         currentGameLevel = 1;
         moveSpeed = INITIAL_SPEED;
 
-        gameObj = new Game(20, 10, renderGridObj,false);
+        gameObj = new Game(20, 10, renderGridObj, false);
         gameObj.renderField(); // перерисовать пустое поле
         setupGravity();
     }
@@ -127,7 +120,7 @@ public class TetrisApplication extends Application {
         moveSpeed = INITIAL_SPEED;
 
         MenuControl = false;
-        gameObj = new Game(20, 10, renderGridObj,true);
+        gameObj = new Game(20, 10, renderGridObj, true);
         gameObj.renderField();
         setupGravity();
     }
