@@ -8,7 +8,7 @@
         public int rows;
         public int cols;
 
-        private final CellState[][] grid;
+        public final CellState[][] grid;
 
         // Задаём количество строк и столбцов
         public TetrisGrid(int rws, int clmns, RenderGridAbstr rendGr) { // задаём размер поля и реализацию RenderGrid

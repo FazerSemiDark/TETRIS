@@ -66,33 +66,34 @@ public class RenderGrid extends RenderGridAbstr {
         mpOn = mp;
     }
 
+    // Отрисовка игрового меню
     protected void renderMenu() {
         gc.setFill(BACKGROUND_COLOR);
         gc.fillRect(0, 0, canvas.getWidth(), canvas.getHeight());
-
+        // Буква T
         gc.setFill(Color.RED);
         gc.fillRect(45, 50, 25, 105);
         gc.fillRect(18, 50, 80, 25);
-
+        // Буква E
         gc.setFill(Color.ORANGE);
         gc.fillRect(125, 50, 25, 80);
         gc.fillRect(125, 50, 50, 25);
         gc.fillRect(125, 90, 50, 25);
         gc.fillRect(125, 130, 50, 25);
-
+        // Буква T
         gc.setFill(Color.YELLOW);
         gc.fillRect(234, 50, 25, 105);
         gc.fillRect(206, 50, 80, 25);
-
+        // Буква R
         gc.setFill(Color.GREEN);
         gc.fillRect(315, 50, 25, 105);
         gc.fillRect(315, 50, 50, 25);
         gc.fillRect(364, 50, 25, 55);
         gc.fillRect(315, 80, 50, 25);
-
+        // Буква I
         gc.setFill(Color.BLUE);
         gc.fillRect(406, 50, 25, 105);
-
+        // Буква S
         gc.setFill(Color.PURPLE);
         gc.fillRect(468,50,50,25);
         gc.save();
@@ -101,19 +102,20 @@ public class RenderGrid extends RenderGridAbstr {
         gc.fillRect(0, 0, 100, 25);
         gc.restore();
         gc.fillRect(453,130,70,25);
-
+        // Кнопка АРКАДА
         gc.setFill(Color.CRIMSON);
         gc.setFont(Font.font("Book Antiqua", FontWeight.EXTRA_BOLD, FontPosture.ITALIC,100));
         gc.fillText("АРКАДА",50,300,500);
-
+        // Кнопка СОРЕВНОВАТЕЛЬНЫЙ
         gc.setFill(Color.BLANCHEDALMOND);
         gc.setFont(Font.font("Book Antiqua", FontWeight.EXTRA_BOLD, FontPosture.ITALIC,100));
         gc.fillText("СОРЕВНОВАТЕЛЬНЫЙ",10,450,500);
-
+        // Кнопка ВЫЙТИ
         gc.setFill(Color.BLANCHEDALMOND);
         gc.setFont(Font.font("Book Antiqua", FontWeight.EXTRA_BOLD, FontPosture.ITALIC,100));
         gc.fillText("ВЫЙТИ",60,600,500);
     }
+
     protected void changeTheCursor(){
         switch(menuPage){
             case 0:
@@ -125,14 +127,17 @@ public class RenderGrid extends RenderGridAbstr {
 
         }
     }
+
     protected void changeThePage(){
         menuPage++;
         menuCursorIdx=0;
     }
+
     protected int getThePageIdx() {
         return menuPage;
     }
-    private void changeTheCursorOnMenu(){
+
+    private void changeTheCursorOnMenu() {
         switch(menuCursorIdx) {
             case 0:
                 gc.setFill(BACKGROUND_COLOR);

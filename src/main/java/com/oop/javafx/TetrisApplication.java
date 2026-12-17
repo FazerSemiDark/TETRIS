@@ -105,7 +105,7 @@ public class TetrisApplication extends Application {
         renderGridObj.setOnRestart(this::startNewGame);
 
         currentGameLevel = 1;
-        moveSpeed = INITIAL_SPEED;
+        moveSpeed = INITIAL_SPEED; //
 
         gameObj = new Game(20, 10, renderGridObj, false);
         gameObj.renderField(); // перерисовать пустое поле
@@ -132,19 +132,20 @@ public class TetrisApplication extends Application {
 
         figureGravitationCycle = new Timeline(new KeyFrame(moveSpeed, e -> {
             gameObj.figureDowner();
-            if (gameObj.getLevel() != currentGameLevel) {
-                currentGameLevel = gameObj.getLevel();
-                changeMoveSpeed(currentGameLevel);
+            if (gameObj.getLevel() != currentGameLevel) { // если уровень игры изменился,
+                currentGameLevel = gameObj.getLevel(); // тогда меняем значение currentGameLevel и меняем скорость
+                changeMoveSpeed(currentGameLevel); // меняем скорость
             }
             if (gameObj.isGameOver()) { // если игрок проиграл - останавливаем цикл, вызываем окно поражения
-                figureGravitationCycle.stop();
-                Platform.runLater(() -> renderGridObj.defeatAlert());
+                figureGravitationCycle.stop(); // фигуры больше не будут падать
+                Platform.runLater(() -> renderGridObj.defeatAlert()); // вызов игра поражения
             }
         }));
         figureGravitationCycle.setCycleCount(Timeline.INDEFINITE);
         figureGravitationCycle.play();
     }
 
+    // Меняет скорость игры в зависимости от уровня
     public void changeMoveSpeed(int level) {
         moveSpeed = Duration.millis(Math.round((Math.pow((0.8 - (level - 1) * 0.007), (level - 1))) * 1000));
         System.out.println("Current game speed: " + moveSpeed);

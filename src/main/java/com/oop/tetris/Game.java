@@ -32,10 +32,16 @@ public class Game {
     private final int[] pointIndex = {0};
 
     private final TetrisGrid tetrisGridObj;
+    private final Host hostObj;
+    private int port;
 
-    public Game(int rows, int columns, RenderGridAbstr render_grid,boolean mpOn) {// передаём размер поля и реализацию RenderGrid
-        tetrisGridObj = new TetrisGrid(rows,columns,render_grid);
-        if(mpOn) tetrisGridObj.setMp();
+    public Game(int rows, int columns, RenderGridAbstr render_grid, boolean mpOn) {// передаём размер поля и реализацию RenderGrid
+        tetrisGridObj = new TetrisGrid(rows, columns, render_grid);
+        if (mpOn) {
+            tetrisGridObj.setMp();
+            port = 8080;
+        }
+        hostObj = new Host(port);
         createFigure();
         lastXCoords = new int[4];
     }
@@ -330,7 +336,11 @@ public class Game {
         }
         TotalScores += (int)(score*ScoresMod) + (int)((int)(yCoords[3]/2.5)*ScoresMod); // добавляем к общему колличеству очки за очистку линий и проёденное фигурой расстояние
         tetrisGridObj.setScores(TotalScores); // отображаем очки
+    }
 
+    // Обновляем состояние сетки при каждом изменении для последующей отправки её в хосту или клиенту
+    private void setPlayerGrid() {
+        hostObj.setPlayerGrid(tetrisGridObj.grid);
     }
 
 
