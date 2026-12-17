@@ -6,6 +6,6 @@ public abstract class RenderGridAbstr {
     protected abstract void setEmptyCell(int r, int c);
     protected abstract void renderScores(int scores);
     protected abstract void renderCombs(boolean hasCombs,int Comb);
-    protected abstract void SetMultiplayer(boolean mp);
+    protected abstract void setMultiplayer(boolean mp);
 
 }

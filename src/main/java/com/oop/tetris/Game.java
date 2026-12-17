@@ -32,18 +32,33 @@ public class Game {
     private final int[] pointIndex = {0};
 
     private final TetrisGrid tetrisGridObj;
-    private final Host hostObj;
-    private int port;
+    private Host hostObj;
+    private Client clientObj;
+    private boolean isHost;
+    private final boolean mpOn;
 
-    public Game(int rows, int columns, RenderGridAbstr render_grid, boolean mpOn) {// передаём размер поля и реализацию RenderGrid
+    public Game(int rows, int columns, RenderGridAbstr render_grid, boolean mpOn) { // передаём размер поля и реализацию RenderGrid
         tetrisGridObj = new TetrisGrid(rows, columns, render_grid);
+        this.mpOn = mpOn;
         if (mpOn) {
-            tetrisGridObj.setMp();
-            port = 8080;
+            multiplayer();
         }
-        hostObj = new Host(port);
         createFigure();
         lastXCoords = new int[4];
+    }
+
+    private void multiplayer() {
+        tetrisGridObj.setMp();
+        int port = 8080;
+        String host = "192.168.1.11";
+        if (isHost) {
+            hostObj = new Host();
+            hostObj.CreateServer(port);
+        }
+        else {
+            clientObj = new Client();
+            clientObj.CreateClient(host, port);
+        }
     }
 
     public boolean isGameOver() {
@@ -241,6 +256,7 @@ public class Game {
         for (int i = 0; i < iterationMax; i++) {
             if (yCoords[i] >= 0) {
                 tetrisGridObj.setFillCell(currentXCoords[i], currentYCoords[i], figure.colour);
+                setPlayerGrid();
             }
         }
     }
@@ -338,12 +354,17 @@ public class Game {
         tetrisGridObj.setScores(TotalScores); // отображаем очки
     }
 
-    // Обновляем состояние сетки при каждом изменении для последующей отправки её в хосту или клиенту
+    // Обновляем состояние сетки в классе Client или Host при каждом изменении для последующей отправки её к хосту или клиенту
     private void setPlayerGrid() {
-        hostObj.setPlayerGrid(tetrisGridObj.grid);
+        // Определяем кем является игрок в данный момент - хостом или клиентом?
+        if (isHost && mpOn) {
+            hostObj.setPlayerGrid(tetrisGridObj.grid);
+            tetrisGridObj.updateRivalGrid(hostObj.getRivalGrid());
+        }
+        else if (mpOn) {
+            clientObj.setPlayerGrid(tetrisGridObj.grid);
+            tetrisGridObj.updateRivalGrid(clientObj.getRivalGrid());
+        }
     }
-
-
-
 }
 

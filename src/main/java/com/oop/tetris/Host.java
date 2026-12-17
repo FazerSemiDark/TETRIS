@@ -9,7 +9,7 @@ public class Host {
 
     private ObjectOutputStream out;
 
-    public Host(int port) {
+    public void CreateServer(int port) {
         try (ServerSocket serverSocket = new ServerSocket(port)) { // создаём серверный сокет прослушивающий заданный порт
             System.out.println("Сервер запущен на порту " + port + ". Ожидание подключения...");
             Socket client = serverSocket.accept(); // ожидаем подключение клиента

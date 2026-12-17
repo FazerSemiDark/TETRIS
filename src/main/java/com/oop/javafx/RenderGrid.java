@@ -1,7 +1,6 @@
 package com.oop.javafx;
 
 import com.oop.tetris.CellState;
-import com.oop.tetris.Game;
 import com.oop.tetris.RenderGridAbstr;
 import javafx.application.Platform;
 import javafx.scene.canvas.Canvas;
@@ -12,10 +11,7 @@ import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontPosture;
 import javafx.scene.text.FontWeight;
-import javafx.scene.transform.Affine;
-import javafx.scene.transform.Rotate;
 
-import java.awt.*;
 import java.util.Optional;
 
 public class RenderGrid extends RenderGridAbstr {
@@ -53,7 +49,7 @@ public class RenderGrid extends RenderGridAbstr {
         this.gc = canvas.getGraphicsContext2D();
     }
 
-    public void ResizeWindow() {
+    public void resizeWindow() {
         canvas.setWidth((COLS+1)*CELL*2 + 210);
     }
 
@@ -62,7 +58,7 @@ public class RenderGrid extends RenderGridAbstr {
     }
 
     @Override
-    public void SetMultiplayer(boolean mp) {
+    public void setMultiplayer(boolean mp) {
         mpOn = mp;
     }
 
@@ -227,10 +223,10 @@ public class RenderGrid extends RenderGridAbstr {
         }
     }
 
-    protected int GetMenuCursor() {
+    protected int getMenuCursor() {
         return menuCursorIdx;
     }
-    protected void RenderSeedsChange() {
+    protected void renderSeedsChange() {
         gc.setFill(BACKGROUND_COLOR);
         gc.fillRect(0, 0, canvas.getWidth(), canvas.getHeight());
 
@@ -243,7 +239,7 @@ public class RenderGrid extends RenderGridAbstr {
         gc.fillText("ВЫЙТИ",60,400,500);
     }
 
-    protected void RenderSeedMenu() {
+    protected void renderSeedMenu() {
         gc.setFill(BACKGROUND_COLOR);
         gc.fillRect(0, 0, canvas.getWidth(), canvas.getHeight());
     }
@@ -256,9 +252,9 @@ public class RenderGrid extends RenderGridAbstr {
             gc.restore();
             gc.save();
             gc.translate((COLS+2) * CELL, 0);
-            drawGrid(true);// рисуем сетку
+            drawGrid(true); // рисуем сетку
         }
-        drawGrid(false);// рисуем сетку
+        drawGrid(false); // рисуем сетку
         renderScores();
 
     }
@@ -278,7 +274,7 @@ public class RenderGrid extends RenderGridAbstr {
     }
     @Override
     protected void renderCombs(boolean hasCombs,int comb){
-        if(hasCombs){
+        if (hasCombs) {
             gc.setFill(BACKGROUND_COLOR);
             gc.fillRect(COLS * CELL+52, 200, 120, 50);
             String strComb = "КОМБО X" + Integer.toString(comb);
@@ -292,12 +288,13 @@ public class RenderGrid extends RenderGridAbstr {
             gc.fillRect(COLS * CELL+52, 200, 120, 50);
         }
     };
+
     // Метод для рисования сетки между клетками
     private void drawGrid(boolean isShifted) {
         gc.setStroke(GRID_COLOR);
         gc.setLineWidth(1);
-        int shift=0;
-        if(isShifted){
+        int shift = 0;
+        if (isShifted) {
             shift = (COLS+2)*CELL;
         }
         for (int x = 0; x < COLS; x++) {
@@ -307,7 +304,7 @@ public class RenderGrid extends RenderGridAbstr {
         }
     }
 
-    // Метод для закраски определённой клетки на определённых координатах (пока только зелёным)
+    // Метод для закраски определённой клетки на определённых координатах
     @Override
     protected void setFillCell(int c, int r, CellState color) {
         switch (color) {

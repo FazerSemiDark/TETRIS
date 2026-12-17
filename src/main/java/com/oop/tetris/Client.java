@@ -9,7 +9,7 @@ public class Client {
 
     private ObjectOutputStream out;
 
-    public Client(String host, int port) {
+    public void CreateClient(String host, int port) {
         try {
             Socket server = new Socket();
             server.connect(new InetSocketAddress(host, port), 5000);

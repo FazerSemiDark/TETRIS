@@ -69,7 +69,7 @@ public class TetrisApplication extends Application {
                 if (event.getCode() == KeyCode.SPACE && MenuControl) {
 
                     MenuControl = false;
-                    int cursorIdx = renderGridObj.GetMenuCursor();
+                    int cursorIdx = renderGridObj.getMenuCursor();
                     switch (cursorIdx) {
                         case 0: // первая позиция курсора
                             switch (renderGridObj.getThePageIdx()) {
@@ -77,7 +77,7 @@ public class TetrisApplication extends Application {
                                     startNewGame();
                                     break;
                                 case 1:
-                                    renderGridObj.ResizeWindow();
+                                    renderGridObj.resizeWindow();
                                     stage.setWidth(renderGridObj.getCanvas().getWidth());
                                     startSeedsGame();
                                     break;
@@ -88,7 +88,7 @@ public class TetrisApplication extends Application {
                             MenuControl = true;
                             switch (renderGridObj.getThePageIdx()) {
                                 case 1:
-                                    renderGridObj.RenderSeedsChange();
+                                    renderGridObj.renderSeedsChange();
                                     break;
 
                             }

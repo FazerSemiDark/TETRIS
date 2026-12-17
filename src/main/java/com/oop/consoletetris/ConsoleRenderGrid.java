@@ -37,7 +37,7 @@ public class ConsoleRenderGrid extends RenderGridAbstr {
     }
 
     @Override
-    protected void SetMultiplayer(boolean mpOn){
+    protected void setMultiplayer(boolean mpOn){
         multiplayerOn = mpOn;
     };
     @Override
