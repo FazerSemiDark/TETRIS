@@ -39,7 +39,14 @@ public class ConsoleRenderGrid extends RenderGridAbstr {
     @Override
     protected void setMultiplayer(boolean mpOn){
         multiplayerOn = mpOn;
-    };
+    }
+
+    @Override
+    protected void renderRivalGrid(CellState[][] rivalGrid) {
+
+    }
+
+    ;
     @Override
     protected void render() {// отрисовка поля
         System.out.print("ОЧКИ: ");

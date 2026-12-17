@@ -69,13 +69,6 @@
             }
         }
 
-        public void updateRivalGrid(CellState[][] rivalGrid) {
-            for (int x = 0; x < cols; x++) {
-                for (int y = 0; y < rows; x++) {
-                    setFillCell(x, y, rivalGrid[x][y]);
-                }
-            }
-        }
         // Переставляем строки местами
         public void replaceLine(int y, int newY) {
             setEmptyLine(newY);

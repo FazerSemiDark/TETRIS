@@ -34,7 +34,7 @@ public class Game {
     private final TetrisGrid tetrisGridObj;
     private Host hostObj;
     private Client clientObj;
-    private boolean isHost;
+    private boolean isHost = true;
     private final boolean mpOn;
 
     public Game(int rows, int columns, RenderGridAbstr render_grid, boolean mpOn) { // передаём размер поля и реализацию RenderGrid
@@ -356,14 +356,21 @@ public class Game {
 
     // Обновляем состояние сетки в классе Client или Host при каждом изменении для последующей отправки её к хосту или клиенту
     private void setPlayerGrid() {
-        // Определяем кем является игрок в данный момент - хостом или клиентом?
-        if (isHost && mpOn) {
+        if (!mpOn) return;
+
+        CellState[][] rivalGrid;
+        if (isHost) {
             hostObj.setPlayerGrid(tetrisGridObj.grid);
-            tetrisGridObj.updateRivalGrid(hostObj.getRivalGrid());
-        }
-        else if (mpOn) {
+            hostObj.sendGrid();          // отправляем своё поле
+            rivalGrid = hostObj.getRivalGrid();
+        } else {
             clientObj.setPlayerGrid(tetrisGridObj.grid);
-            tetrisGridObj.updateRivalGrid(clientObj.getRivalGrid());
+            clientObj.sendGrid();        // отправляем своё поле
+            rivalGrid = clientObj.getRivalGrid();
+        }
+
+        if (rivalGrid != null) {
+            tetrisGridObj.renderGrid.renderRivalGrid(rivalGrid); // рисуем поле соперника целиком
         }
     }
 }

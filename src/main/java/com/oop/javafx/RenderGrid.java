@@ -304,6 +304,59 @@ public class RenderGrid extends RenderGridAbstr {
         }
     }
 
+    @Override
+    protected void renderRivalGrid(CellState[][] rivalGrid) {
+        if (rivalGrid == null) return;
+
+        int shift = (COLS + 2) * CELL; // смещение вправо, как у drawGrid(true)
+
+        // Сначала рисуем сетку соперника (линии)
+        gc.setStroke(GRID_COLOR);
+        gc.setLineWidth(1);
+        for (int x = 0; x < COLS; x++) {
+            for (int y = 0; y < ROWS; y++) {
+                gc.strokeRect(x * CELL + 0.5 + shift, y * CELL + 0.5, CELL, CELL);
+            }
+        }
+
+        // Затем закрашиваем клетки
+        for (int x = 0; x < COLS; x++) {
+            for (int y = 0; y < ROWS; y++) {
+                setFillCellShifted(x, y, rivalGrid[x][y], shift);
+            }
+        }
+    }
+
+    private void setFillCellShifted(int c, int r, CellState color, int shift) {
+        switch (color) {
+            case RED:
+                gc.setFill(Color.RED);
+                break;
+            case ORANGE:
+                gc.setFill(Color.ORANGE);
+                break;
+            case YELLOW:
+                gc.setFill(Color.YELLOW);
+                break;
+            case GREEN:
+                gc.setFill(Color.GREEN);
+                break;
+            case LIGHT_BLUE:
+                gc.setFill(Color.LIGHTBLUE);
+                break;
+            case BLUE:
+                gc.setFill(Color.BLUE);
+                break;
+            case VIOLET:
+                gc.setFill(Color.VIOLET);
+                break;
+            default:
+                gc.setFill(BACKGROUND_COLOR);
+                break;
+        }
+        gc.fillRect(c * CELL + 1.5 + shift, r * CELL + 1.5, CELL - 2, CELL - 2);
+    }
+
     // Метод для закраски определённой клетки на определённых координатах
     @Override
     protected void setFillCell(int c, int r, CellState color) {
