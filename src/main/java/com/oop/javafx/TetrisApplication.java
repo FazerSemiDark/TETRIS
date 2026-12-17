@@ -8,7 +8,6 @@ import javafx.event.EventHandler;
 import javafx.scene.Scene;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
-import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
 import javafx.util.Duration;
 import javafx.animation.Timeline;
@@ -30,15 +29,15 @@ public class TetrisApplication extends Application {
         //renderGridObj.setOnRestart(this::startNewGame);
 
 
-
 //        startNewGame();
 
-        StackPane root = new StackPane(renderGridObj.getCanvas());// тут оно как-то его создаёт, я хз
-        stage.setScene(new Scene(root));
+        stage.setScene(new Scene(renderGridObj.getRoot()));
         stage.show(); // вызов окна
 
-
-        renderGridObj.renderMenu();
+//        root.setAlignment(text, Pos.BOTTOM_CENTER);
+//
+//        root.getChildren().add(text);
+        renderGridObj.RenderMenu();
 
         //startNewGame();
         //gameObj.renderField(); // отрисовка поля
@@ -72,43 +71,56 @@ public class TetrisApplication extends Application {
                         gameObj.figureDowner();
                     }
                 }
+
+                if (event.getCode() == KeyCode.ENTER){
+                    System.out.println(renderGridObj.getIP());
+                }
             }
         });
         stage.addEventFilter(KeyEvent.KEY_RELEASED, new EventHandler<KeyEvent>() {
                     @Override
                     public void handle(KeyEvent event) {
                         if (event.getCode() == KeyCode.SPACE && MenuControl) {
-
-                            MenuControl = false;
                             int cursorIdx = renderGridObj.GetMenuCursor();
-                            switch(cursorIdx){
-                                case 0://первая позиция курсора
-                                    switch (renderGridObj.getThePageIdx()) {
-                                        case 0://если на первом окне
+                            int pageIdx = renderGridObj.getThePageIdx();
+                            switch(pageIdx){
+                                case 0://первое окно
+                                    switch(cursorIdx){
+                                        case 0://первая позиция курсора
+                                            MenuControl = false;
                                             startNewGame();
                                             break;
                                         case 1:
-                                            renderGridObj.ResizeWindow();
-                                            stage.setWidth(renderGridObj.getCanvas().getWidth());
-                                            startSeedsGame();
+                                            renderGridObj.RenderMpMenu();
                                             break;
                                     }
-                                    //setupGravity();
                                     break;
-                                case 1://вторая позиция курсора
-                                    renderGridObj.changeThePage();
-                                    MenuControl = true;
-                                    switch (renderGridObj.getThePageIdx()) {
+                                case 1:
+                                    switch(cursorIdx){
+                                        case 0://первая позиция курсора
+                                            renderGridObj.RenderMpConnection();
+                                            break;
                                         case 1:
-                                            renderGridObj.RenderSeedsChange();
+                                            renderGridObj.RenderMakeMp();
                                             break;
-
                                     }
-//                                    startSeedsGame();
-//                                    gameObj.renderField();
-                                    //setupGravity();
                                     break;
+                                case 2:
+                                    if(cursorIdx == 2){
+                                        startMpGame(true);
+                                        //gameObj.Connection();
+                                    }
+                                    break;
+                                case 3:
+                                    if(cursorIdx == 1){
+                                        startMpGame(false);
+                                        //gameObj.MakeServer();
+                                    }
+                                    break;
+
+
                             }
+
                         }
                     }
 
@@ -123,20 +135,52 @@ public class TetrisApplication extends Application {
         currentGameLevel = 1;
         moveSpeed = INITIAL_SPEED;
 
-        gameObj = new Game(20, 10, renderGridObj,false);
+        gameObj = new Game(20, 10, renderGridObj);
         gameObj.renderField(); // перерисовать пустое поле
         setupGravity();
     }
-    private void startSeedsGame() {
-        renderGridObj.setOnRestart(this::startSeedsGame);
+    private void startMpGame(boolean isHost) {
+        if(isHost){
+            startHostMpGame();
+        }
+        else {
+            startClientMpGame();
+        }
+    }
+
+    private void startHostMpGame() {
+        renderGridObj.setOnRestart(this::startHostMpGame);
 
         currentGameLevel = 1;
         moveSpeed = INITIAL_SPEED;
 
-        MenuControl = false;
+
         gameObj = new Game(20, 10, renderGridObj,true);
-        gameObj.renderField();
-        setupGravity();
+        if(gameObj.isGameOver()){
+
+        }
+        else {
+            MenuControl = false;
+            gameObj.renderField();
+            setupGravity();
+        }
+    }
+
+    private void startClientMpGame() {
+        renderGridObj.setOnRestart(this::startClientMpGame);
+
+        currentGameLevel = 1;
+        moveSpeed = INITIAL_SPEED;
+
+        gameObj = new Game(20, 10, renderGridObj,false);
+        if(gameObj.isGameOver()){
+
+        }
+        else {
+            MenuControl = false;
+            gameObj.renderField();
+            setupGravity();
+        }
     }
 
     // Цикл имитирующий гравитацию (снижение фигур)

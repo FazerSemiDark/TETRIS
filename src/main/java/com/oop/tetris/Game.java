@@ -25,19 +25,59 @@ public class Game {
     // Глобальные координаты точек
     private final int[] xCoords = new int[4];
     private final int[] yCoords = new int[4];
-    private final int[] lastXCoords;
+    private final int[] lastXCoords = new int[4];
     private final int[] lastYCoords = new int[4];
 
     // Служебный индекс для цикла отрисовки
     private final int[] pointIndex = {0};
 
     private final TetrisGrid tetrisGridObj;
-
-    public Game(int rows, int columns, RenderGridAbstr render_grid,boolean mpOn) {// передаём размер поля и реализацию RenderGrid
-        tetrisGridObj = new TetrisGrid(rows,columns,render_grid);
-        if(mpOn) tetrisGridObj.setMp();
+    private boolean isHost = true;
+    //private final boolean mpOn;
+    private int port;
+    private String ip;
+    public Game(int rows, int columns, RenderGridAbstr render_grid) {// передаём размер поля и реализацию RenderGrid
+        tetrisGridObj = new TetrisGrid(rows, columns, render_grid);
         createFigure();
-        lastXCoords = new int[4];
+    }
+    public Game(int rows, int columns, RenderGridAbstr render_grid,boolean isHost) {// передаём размер поля и реализацию RenderGrid
+        tetrisGridObj = new TetrisGrid(rows, columns, render_grid);
+        this.isHost=isHost;
+        if(multiplayer()) createFigure();
+        else {
+            gameOver=true;
+        }
+    }
+    private boolean multiplayer() {
+        tetrisGridObj.setMp();
+        port = tetrisGridObj.getPort();
+        ip = tetrisGridObj.getIp();
+        if (isHost) {
+            //hostObj = new Host();
+            //hostObj.CreateServer(port);
+            if (true)//проверка на правильность ip и port
+            {
+                tetrisGridObj.wrongIp();
+                tetrisGridObj.wrongPort();
+                return false;
+            }
+        }
+        else {
+            //clientObj = new Client();
+            //clientObj.CreateClient(host, port);
+            if (true)//проверка на правильность port
+            {
+                tetrisGridObj.wrongPort();
+                return false;
+            }
+        }
+        return true;
+    }
+    public void setPort(int p){
+        port = p;
+    }
+    public void setIp(String h){
+        ip = new String(h);
     }
 
     public boolean isGameOver() {
@@ -113,7 +153,6 @@ public class Game {
     public void renderField() {
         tetrisGridObj.makeField();
     }
-
     private void saveLastPosition() {
         lastFigureBasePoint[0] = figureBasePoint[0];
         lastFigureBasePoint[1] = figureBasePoint[1];

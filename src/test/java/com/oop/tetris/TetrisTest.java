@@ -106,7 +106,7 @@ public class TetrisTest {
 
         for(int i =1;i<7;i++){
             RenderGridObj = new ConsoleRenderGrid();
-            gameObj = new Game(20,10, RenderGridObj);
+            gameObj = new Game(20,10, RenderGridObj,false);
             makeFigureWalls(gameObj);
             makeFigureOnField(gameObj,i);
             gameObj.figureRotation();
