@@ -28,7 +28,7 @@ public class TetrisApplication extends Application {
     public void start(Stage stage) {
         System.out.println("Тут задаётся начальная скорость");
         renderGridObj = new RenderGrid(); // создаём реализацию RenderGrid
-        renderGridObj.setOnRestart(this::startNewGame);
+        //renderGridObj.setOnRestart(this::startNewGame);
 
         StackPane root = new StackPane(renderGridObj.getCanvas());// тут оно как-то его создаёт, я хз
         stage.setScene(new Scene(root));
@@ -40,7 +40,9 @@ public class TetrisApplication extends Application {
         stage.addEventFilter(KeyEvent.KEY_PRESSED, new EventHandler<KeyEvent>() {
             @Override
             public void handle(KeyEvent event) {
+                System.out.println(event.getCode());
                 long time = System.nanoTime();
+
                 if (event.getCode() == KeyCode.R) {// поворачивает фигуру на R
                     gameObj.figureRotation();
 
@@ -64,48 +66,70 @@ public class TetrisApplication extends Application {
                 }
             }
         });
-
         stage.addEventFilter(KeyEvent.KEY_RELEASED, new EventHandler<KeyEvent>() {
-            @Override
-            public void handle(KeyEvent event) {
-                if (event.getCode() == KeyCode.SPACE && MenuControl) {
-                    MenuControl = false;
-                    int cursorIdx = renderGridObj.GetMenuCursor();
-                    switch (cursorIdx) {
-                        case 0:
-                            startNewGame();
-                            gameObj.renderField();
-                            setupGravity();
-                            break;
-                        case 1:
-                            startSeedsGame();
-                            gameObj.renderField();
-                            setupGravity();
-                            break;
+                    @Override
+                    public void handle(KeyEvent event) {
+                        if (event.getCode() == KeyCode.SPACE && MenuControl) {
 
+                            MenuControl = false;
+                            int cursorIdx = renderGridObj.GetMenuCursor();
+                            switch(cursorIdx){
+                                case 0://первая позиция курсора
+                                    switch (renderGridObj.getThePageIdx()) {
+                                        case 0://если на первом окне
+                                            startNewGame();
+                                            break;
+                                        case 1:
+                                            renderGridObj.ResizeWindow();
+                                            stage.setWidth(renderGridObj.getCanvas().getWidth());
+                                            startSeedsGame();
+                                            break;
+                                    }
+                                    //setupGravity();
+                                    break;
+                                case 1://вторая позиция курсора
+                                    renderGridObj.changeThePage();
+                                    MenuControl = true;
+                                    switch (renderGridObj.getThePageIdx()) {
+                                        case 1:
+                                            renderGridObj.RenderSeedsChange();
+                                            break;
+
+                                    }
+//                                    startSeedsGame();
+//                                    gameObj.renderField();
+                                    //setupGravity();
+                                    break;
+                            }
+                        }
                     }
-                }
-            }
+
         });
     }
 
     // Новая игра
     private void startNewGame() {
         // Сброс уровня и скорости к начальным
+        renderGridObj.setOnRestart(this::startNewGame);
+
         currentGameLevel = 1;
         moveSpeed = INITIAL_SPEED;
 
-        gameObj = new Game(20, 10, renderGridObj);
+        gameObj = new Game(20, 10, renderGridObj,false);
         gameObj.renderField(); // перерисовать пустое поле
         setupGravity();
     }
 
     private void startSeedsGame() {
+        renderGridObj.setOnRestart(this::startSeedsGame);
+
         currentGameLevel = 1;
         moveSpeed = INITIAL_SPEED;
 
-        gameObj = new GameSeeds(20, 10, renderGridObj,2);
+        MenuControl = false;
+        gameObj = new Game(20, 10, renderGridObj,true);
         gameObj.renderField();
+        setupGravity();
     }
 
     // Цикл имитирующий гравитацию (снижение фигур)

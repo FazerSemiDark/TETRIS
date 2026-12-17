@@ -15,7 +15,23 @@ public class ConsoleApplication {
     public static void main(String[] args) {
         Scanner scan = new Scanner(System.in);
         RenderGridObj = new ConsoleRenderGrid(); // создаём реализацию RenderGrid
-        gameObj = new Game(20,10, RenderGridObj);
+
+
+        System.out.println("\u001B[1;31m"+"TETRIS"+"\u001B[0m");
+        System.out.println();
+        System.out.println("\u001B[1;33m"+"ВЫБЕРИТЕ РЕЖИМ ИГРЫ"+"\u001B[0m");
+        System.out.println("\u001B[1;33m"+"A - Аркада    С - Соревновательный"+"\u001B[0m");
+        input = scan.next();
+        switch(input){
+            case "a":
+            case "ф":
+                gameObj = new Game(20,10, RenderGridObj,false);
+                break;
+            case "c":
+            case "с":
+                gameObj = new Game(20,10, RenderGridObj,true);
+                break;
+        }
         Runnable inputRun = () -> { // поток ввода
             while (!gameObj.isGameOver()) {
                 input = scan.next();
@@ -75,7 +91,7 @@ public class ConsoleApplication {
                 if(input.equals("n")) break;
                 else if(input.equals("y")){
                     RenderGridObj = new ConsoleRenderGrid();
-                    gameObj = new Game(20,10, RenderGridObj);
+                    gameObj = new Game(20,10, RenderGridObj,false);
                     inputThread = new Thread(inputRun);
                     GameThread = new Thread(GameRun);
                     inputThread.start();

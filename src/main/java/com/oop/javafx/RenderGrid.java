@@ -23,7 +23,7 @@ public class RenderGrid extends RenderGridAbstr {
     private final GraphicsContext gc;
 
     private final int ROWS;
-    private final int COLS;
+    private  int COLS;
     private final int CELL;
 
     private final Color BACKGROUND_COLOR = new Color(0, 0, 0, 1);
@@ -31,7 +31,10 @@ public class RenderGrid extends RenderGridAbstr {
 
     private Runnable onRestart;
 
+    private int menuPage = 0;
     private int menuCursorIdx = 0;
+
+    private boolean mpOn = false;
 
     public void setOnRestart(Runnable onRestart) {
         this.onRestart = onRestart;
@@ -50,8 +53,17 @@ public class RenderGrid extends RenderGridAbstr {
         this.gc = canvas.getGraphicsContext2D();
     }
 
+    public void ResizeWindow() {
+        canvas.setWidth((COLS+1)*CELL*2 + 210);
+    }
+
     public Canvas getCanvas() {
         return canvas;
+    }
+
+    @Override
+    public void SetMultiplayer(boolean mp) {
+        mpOn = mp;
     }
 
     protected void renderMenu() {
@@ -103,6 +115,24 @@ public class RenderGrid extends RenderGridAbstr {
         gc.fillText("ВЫЙТИ",60,600,500);
     }
     protected void changeTheCursor(){
+        switch(menuPage){
+            case 0:
+                changeTheCursorOnMenu();
+                break;
+            case 1:
+                changeTheCursorOnSeedsSelect();
+                break;
+
+        }
+    }
+    protected void changeThePage(){
+        menuPage++;
+        menuCursorIdx=0;
+    }
+    protected int getThePageIdx() {
+        return menuPage;
+    }
+    private void changeTheCursorOnMenu(){
         switch(menuCursorIdx) {
             case 0:
                 gc.setFill(BACKGROUND_COLOR);
@@ -154,16 +184,78 @@ public class RenderGrid extends RenderGridAbstr {
         if(menuCursorIdx == 2) menuCursorIdx=-1;
         menuCursorIdx++;
     }
+    private void changeTheCursorOnSeedsSelect(){
+        switch(menuCursorIdx){
+            case 0:
+                gc.setFill(BACKGROUND_COLOR);
+                gc.fillRect(0, 100, 510, 150);
+
+                gc.setFill(Color.BLANCHEDALMOND);
+                gc.setFont(Font.font("Book Antiqua", FontWeight.EXTRA_BOLD, FontPosture.ITALIC, 80));
+                gc.fillText("НАЧАТЬ", 90, 200, 500);
+
+                gc.setFill(BACKGROUND_COLOR);
+                gc.fillRect(0, 300, 510, 150);
+
+                gc.setFill(Color.CRIMSON);
+                gc.setFont(Font.font("Book Antiqua", FontWeight.EXTRA_BOLD, FontPosture.ITALIC,100));
+                gc.fillText("ВЫЙТИ",60,400,500);
+
+                menuCursorIdx++;
+                break;
+            case 1:
+                menuCursorIdx=0;
+                gc.setFill(BACKGROUND_COLOR);
+                gc.fillRect(0, 100, 510, 150);
+
+                gc.setFill(Color.CRIMSON);
+                gc.setFont(Font.font("Book Antiqua", FontWeight.EXTRA_BOLD, FontPosture.ITALIC, 80));
+                gc.fillText("НАЧАТЬ", 90, 200, 500);
+
+                gc.setFill(BACKGROUND_COLOR);
+                gc.fillRect(0, 300, 510, 150);
+
+                gc.setFill(Color.BLANCHEDALMOND);
+                gc.setFont(Font.font("Book Antiqua", FontWeight.EXTRA_BOLD, FontPosture.ITALIC,100));
+                gc.fillText("ВЫЙТИ",60,400,500);
+                break;
+        }
+    }
+
     protected int GetMenuCursor() {
         return menuCursorIdx;
+    }
+    protected void RenderSeedsChange() {
+        gc.setFill(BACKGROUND_COLOR);
+        gc.fillRect(0, 0, canvas.getWidth(), canvas.getHeight());
+
+        gc.setFill(Color.CRIMSON);
+        gc.setFont(Font.font("Book Antiqua", FontWeight.EXTRA_BOLD, FontPosture.ITALIC, 80));
+        gc.fillText("НАЧАТЬ", 90, 200, 500);
+
+        gc.setFill(Color.BLANCHEDALMOND);
+        gc.setFont(Font.font("Book Antiqua", FontWeight.EXTRA_BOLD, FontPosture.ITALIC,100));
+        gc.fillText("ВЫЙТИ",60,400,500);
+    }
+
+    protected void RenderSeedMenu() {
+        gc.setFill(BACKGROUND_COLOR);
+        gc.fillRect(0, 0, canvas.getWidth(), canvas.getHeight());
     }
     // Заливка фона
     @Override
     protected void render() {
         gc.setFill(BACKGROUND_COLOR);
         gc.fillRect(0, 0, canvas.getWidth(), canvas.getHeight());
+        if(mpOn) {
+            gc.restore();
+            gc.save();
+            gc.translate((COLS+2) * CELL, 0);
+            drawGrid(true);// рисуем сетку
+        }
+        drawGrid(false);// рисуем сетку
         renderScores();
-        drawGrid(); // рисуем сетку
+
     }
     protected void renderScores() {
         renderScores(0);//1 000 000 000
@@ -196,13 +288,16 @@ public class RenderGrid extends RenderGridAbstr {
         }
     };
     // Метод для рисования сетки между клетками
-    private void drawGrid() {
+    private void drawGrid(boolean isShifted) {
         gc.setStroke(GRID_COLOR);
         gc.setLineWidth(1);
-
+        int shift=0;
+        if(isShifted){
+            shift = (COLS+2)*CELL;
+        }
         for (int x = 0; x < COLS; x++) {
             for (int y = 0; y < ROWS; y++) {
-                gc.strokeRect(x * CELL + 0.5, y * CELL + 0.5, CELL, CELL);
+                gc.strokeRect(x * CELL + 0.5 - shift, y * CELL + 0.5, CELL, CELL);
             }
         }
     }
