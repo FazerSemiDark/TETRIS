@@ -50,7 +50,6 @@ public class Game {
 
     // Создаёт новую фигуру
     protected void createFigure() {
-        System.out.println("НОВАЯ ФИГУРА");
         Random random = new Random();
         int number = random.nextInt(7);
         switch (number) {
@@ -133,15 +132,14 @@ public class Game {
                 pointIndex[0] = 0;
             }
             else {
-                if(xCoords[pointIndex[0]] < figure.getMatrixSize()/2){
+                if (xCoords[pointIndex[0]] < figure.getMatrixSize()/2) {
                     figureBasePoint[0] += 1 + figure.getMatrixSize() - 3;
-                    System.out.println(figure.getMatrixSize());
                 }
                 else {
                     figureBasePoint[0] -= 1 + figure.getMatrixSize() - 3;
                 }
                 initGlobalCoords();
-                if(hasCollision()){
+                if (hasCollision()) {
                     pointIndex[0]=0;
                     figureBasePoint[0] = lastFigureBasePoint[0];
                     for(int i = 0; i < countFillCells; i++){
@@ -300,7 +298,7 @@ public class Game {
         }
 
         int y;
-        boolean lastHasCleared = hasCleared;//была ли очитска линии на рпедыдущей фигуре
+        boolean lastHasCleared = hasCleared; // была ли очитска линии на рпедыдущей фигуре
         hasCleared = false;
         // Проверяем нет ли полных линий в тех точках, в которых зафиксировалась фигура
         for (int j = 0; j < countFillCells; j++) {
@@ -313,26 +311,25 @@ public class Game {
 
                 countFullLines++;
                 hasCleared = true;
-                score = score*2 + 100;//добавляем очки за стирание линий
+                score = score * 2 + 100; // добавляем очки за стирание линий
                 if (countFullLines >= 10) { // проверяем достаточно ли игрок очистил линий для повышения уровня
                     level++;
-                    ScoresMod*=1.5;//увеличиваем приход очков при повышении уровня
-                    System.out.println("Current game level: " + level);
+                    ScoresMod*=1.5; // увеличиваем приход очков при повышении уровня
                     countFullLines = 0;
                 }
             }
         }
         if(hasCleared == lastHasCleared && hasCleared){
-            ClearLinesBonusMod*=1.5;
+            ClearLinesBonusMod *= 1.5;
             tetrisGridObj.setCombs(true,(int)(ClearLinesBonusMod)+1);
             score *= ClearLinesBonusMod;
         }
         else {
-            ClearLinesBonusMod=1;
+            ClearLinesBonusMod = 1;
             tetrisGridObj.setCombs(false,(int)(ClearLinesBonusMod));
         }
-        TotalScores += (int)(score*ScoresMod) + (int)((int)(yCoords[3]/2.5)*ScoresMod);//добавляем к общему колличеству очки за очистку линий и проёденное фигурой расстояние
-        tetrisGridObj.setScores(TotalScores);//отображаем очки
+        TotalScores += (int)(score*ScoresMod) + (int)((int)(yCoords[3]/2.5)*ScoresMod); // добавляем к общему колличеству очки за очистку линий и проёденное фигурой расстояние
+        tetrisGridObj.setScores(TotalScores); // отображаем очки
 
     }
 

@@ -26,7 +26,6 @@ public class TetrisApplication extends Application {
 
     @Override
     public void start(Stage stage) {
-        System.out.println("Тут задаётся начальная скорость");
         renderGridObj = new RenderGrid(); // создаём реализацию RenderGrid
 
         StackPane root = new StackPane(renderGridObj.getCanvas());

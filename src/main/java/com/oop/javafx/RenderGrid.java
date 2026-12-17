@@ -266,7 +266,7 @@ public class RenderGrid extends RenderGridAbstr {
         gc.fillRect(COLS * CELL+52, 100, 120, 50);
         String strScores = Integer.toString(scores);
         gc.setFill(Color.ANTIQUEWHITE);
-        System.out.println(gc.getFont());
+//        System.out.println(gc.getFont());
         gc.setFont(Font.font("Book Antiqua", FontWeight.EXTRA_LIGHT, FontPosture.ITALIC,32));
         gc.fillText("СЧЁТ: ",COLS * CELL+52,100,100);
         gc.fillText(strScores,(COLS * CELL+90)-13*strScores.length()/2,150,500);

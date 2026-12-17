@@ -32,7 +32,6 @@
 
         // Заполняем ячейку и просим RenderCell отрисовать её
         public void setFillCell(int x, int y, CellState color) {
-            //System.out.println(color);
             grid[x][y] = color;
             renderGrid.setFillCell(x, y, color);
         }
@@ -57,12 +56,9 @@
         public boolean lineIsFull(int y) {
             for (int x = 0; x < cols; x++) {
                 if (!isFull(x, y)) {
-//                    System.out.println(x + ", " + y);
-//                    System.out.println("line is not full");
                     return false;
                 }
             }
-            System.out.println("line is full");
             return true;
         }
 
