@@ -36,25 +36,21 @@ public class ConsoleRenderGrid extends RenderGridAbstr {
         }
     }
 
-    @Override
-    protected void setMultiplayer(boolean mpOn){
-        multiplayerOn = mpOn;
-    }
 
     @Override
     protected void renderRivalGrid(CellState[][] rivalGrid) {
-
     }
 
-    ;
     @Override
     protected int getPORT() {return 0;};
+
     @Override
     protected String getIP(){return "";};
-    @Override
-    protected void wrongPORT(){};
-    @Override
-    protected  void wrongIP(){};
+
+    private void wrongPORT(){};
+
+    private  void wrongIP(){};
+
     @Override
     protected void render() {// отрисовка поля
         System.out.print("ОЧКИ: ");

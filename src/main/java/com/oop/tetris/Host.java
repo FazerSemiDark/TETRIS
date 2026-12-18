@@ -10,27 +10,45 @@ public class Host {
 
     private ObjectOutputStream out;
 
-    private Consumer<CellState[][]> onRivalGrid; // <-- колбэк
+    private Consumer<CellState[][]> onRivalGrid;
+    private Runnable onReady;
+
+    public void setOnReady(Runnable r) { this.onReady = r; }
 
     public void setOnRivalGrid(Consumer<CellState[][]> callback) {
         this.onRivalGrid = callback;
     }
 
     public void CreateServer(int port) {
-        try (ServerSocket serverSocket = new ServerSocket(port)) { // создаём серверный сокет прослушивающий заданный порт
+        try (ServerSocket serverSocket = new ServerSocket(port)) {
             System.out.println("Сервер запущен на порту " + port + ". Ожидание подключения...");
-            Socket client = serverSocket.accept(); // ожидаем подключение клиента
+            Socket client = serverSocket.accept();
             System.out.println("Клиент подключён: " + client.getInetAddress().getHostAddress());
+
+            serverSocket.close();
+            client.setSoTimeout(5000);
+
+            if (!Handshake.serverSide(client.getInputStream(), client.getOutputStream())) {
+                System.out.println("Рукопожатие не пройдено. Разрыв.");
+                client.close();
+                return;
+            }
+            System.out.println("Рукопожатие успешно.");
+            client.setSoTimeout(0);
 
             out = new ObjectOutputStream(new BufferedOutputStream(client.getOutputStream()));
             out.flush();
 
-            // Чтение вынесено в общий класс
             GridReader.start(client, grid -> {
                 currentRivalGrid = grid;
                 if (onRivalGrid != null) onRivalGrid.accept(grid);
             });
 
+            // Сообщаем игре, что можно стартовать
+            if (onReady != null) onReady.run();
+
+        } catch (java.net.SocketTimeoutException e) {
+            System.out.println("Рукопожатие не пройдено: клиент не отвечает.");
         } catch (IOException e) {
             System.out.println("Ошибка сервера: " + e.getMessage());
         }
@@ -46,10 +64,6 @@ public class Host {
         } catch (IOException e) {
             System.out.println("Ошибка отправки: " + e.getMessage());
         }
-    }
-
-    public CellState[][] getRivalGrid() {
-        return currentRivalGrid;
     }
 
     public void setPlayerGrid(CellState[][] playerGrid) {

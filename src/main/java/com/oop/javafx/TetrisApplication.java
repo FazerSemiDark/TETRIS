@@ -58,179 +58,136 @@ public class TetrisApplication extends Application {
                         gameObj.figureDowner();
                     }
                 }
-                if (event.getCode() == KeyCode.ENTER){
+                if (event.getCode() == KeyCode.ENTER) {
                     System.out.println(renderGridObj.getIP());
                 }
             }
         });
+
         stage.addEventFilter(KeyEvent.KEY_RELEASED, new EventHandler<KeyEvent>() {
-                    @Override
-                    public void handle(KeyEvent event) {
-                        if (event.getCode() == KeyCode.SPACE && MenuControl) {
-                            int cursorIdx = renderGridObj.GetMenuCursor();
-                            int pageIdx = renderGridObj.getThePageIdx();
-                            switch(pageIdx){
-                                case 0://первое окно
-                                    switch(cursorIdx){
-                                        case 0://первая позиция курсора
-                                            MenuControl = false;
-                                            startNewGame();
-                                            break;
-                                        case 1:
-                                            renderGridObj.RenderMpMenu();
-                                            break;
-                                    }
-                                    break;
-                                case 1:
-                                    switch(cursorIdx){
-                                        case 0://первая позиция курсора
-                                            renderGridObj.RenderMpConnection();
-                                            break;
-                                        case 1:
-                                            renderGridObj.RenderMakeMp();
-                                            break;
-                                    }
-                                    break;
-                                case 2:
-                                    if(cursorIdx == 2){
-                                        startMpGame(true);
-                                        //gameObj.Connection();
-                                    }
-                                    break;
-                                case 3:
-                                    if(cursorIdx == 1){
-                                        startMpGame(false);
-                                        //gameObj.MakeServer();
-                                    }
-                                    break;
-
-
-                            }
-
-                        }
-                    }
-
             @Override
             public void handle(KeyEvent event) {
                 if (event.getCode() == KeyCode.SPACE && MenuControl) {
-
-                    MenuControl = false;
                     int cursorIdx = renderGridObj.getMenuCursor();
-                    switch (cursorIdx) {
-                        case 0: // первая позиция курсора
-                            switch (renderGridObj.getThePageIdx()) {
-                                case 0: // если на первом окне
+                    int pageIdx = renderGridObj.getThePageIdx();
+                    switch (pageIdx) {
+                        case 0://первое окно
+                            switch (cursorIdx) {
+                                case 0://первая позиция курсора
+                                    MenuControl = false;
                                     startNewGame();
                                     break;
                                 case 1:
-                                    renderGridObj.resizeWindow();
-                                    stage.setWidth(renderGridObj.getCanvas().getWidth());
-                                    startSeedsGame();
+                                    renderGridObj.RenderMpMenu();
                                     break;
                             }
                             break;
-                        case 1: // вторая позиция курсора
-                            renderGridObj.changeThePage();
-                            MenuControl = true;
-                            switch (renderGridObj.getThePageIdx()) {
+                        case 1:
+                            switch (cursorIdx) {
+                                case 0: // первая позиция курсора
+                                    renderGridObj.RenderMpConnection();
+                                    break;
                                 case 1:
-                                    renderGridObj.renderSeedsChange();
+                                    renderGridObj.RenderMakeMp();
                                     break;
-
                             }
                             break;
+                        case 2:
+                            if (cursorIdx == 2) {
+                                System.out.println("Выбран клиент");
+                                startMpGame(false);
+                                //gameObj.Connection();
+                            }
+                            break;
+                        case 3:
+                            if (cursorIdx == 1) {
+                                System.out.println("Выбран хост");
+                                startMpGame(true);
+                                //gameObj.MakeServer();
+                            }
+                            break;
+
+
                     }
+
                 }
             }
+
+            // Новая игра
+            private void startNewGame() {
+                // Сброс уровня и скорости к начальным
+                renderGridObj.setOnRestart(this::startNewGame);
+
+                currentGameLevel = 1;
+                moveSpeed = INITIAL_SPEED;
+
+                gameObj = new Game(20, 10, renderGridObj);
+                gameObj.renderField(); // перерисовать пустое поле
+                setupGravity();
+            }
+
+            private void startMpGame(boolean isHost) {
+                if (isHost) {
+                    startHostMpGame();
+                } else {
+                    startClientMpGame();
+                }
+            }
+
+            private void startHostMpGame() {
+                renderGridObj.setOnRestart(this::startHostMpGame);
+                currentGameLevel = 1;
+                moveSpeed = INITIAL_SPEED;
+
+                gameObj = new Game(20, 10, renderGridObj, true);
+                if (!gameObj.isGameOver()) {
+                    MenuControl = false;
+                    gameObj.renderField();
+                    gameObj.setOnMultiplayerReady(() -> Platform.runLater(this::setupGravity));
+                }
+            }
+
+            private void startClientMpGame() {
+                renderGridObj.setOnRestart(this::startClientMpGame);
+                currentGameLevel = 1;
+                moveSpeed = INITIAL_SPEED;
+
+                gameObj = new Game(20, 10, renderGridObj, false);
+                if (!gameObj.isGameOver()) {
+                    MenuControl = false;
+                    gameObj.renderField();
+                    gameObj.setOnMultiplayerReady(() -> Platform.runLater(this::setupGravity));
+                }
+            }
+
+            // Цикл имитирующий гравитацию (снижение фигур)
+            private void setupGravity() {
+                if (figureGravitationCycle != null) {
+                    figureGravitationCycle.stop();
+                }
+
+                figureGravitationCycle = new Timeline(new KeyFrame(moveSpeed, e -> {
+                    gameObj.figureDowner();
+                    if (gameObj.getLevel() != currentGameLevel) { // если уровень игры изменился,
+                        currentGameLevel = gameObj.getLevel(); // тогда меняем значение currentGameLevel и меняем скорость
+                        changeMoveSpeed(currentGameLevel); // меняем скорость
+                    }
+                    if (gameObj.isGameOver()) { // если игрок проиграл - останавливаем цикл, вызываем окно поражения
+                        figureGravitationCycle.stop(); // фигуры больше не будут падать
+                        Platform.runLater(() -> renderGridObj.defeatAlert()); // вызов игра поражения
+                    }
+                }));
+                figureGravitationCycle.setCycleCount(Timeline.INDEFINITE);
+                figureGravitationCycle.play();
+            }
+
+            // Меняет скорость игры в зависимости от уровня
+            public void changeMoveSpeed(int level) {
+                moveSpeed = Duration.millis(Math.round((Math.pow((0.8 - (level - 1) * 0.007), (level - 1))) * 1000));
+                System.out.println("Current game speed: " + moveSpeed);
+                setupGravity();
+            }
+
         });
     }
-
-    // Новая игра
-    private void startNewGame() {
-        // Сброс уровня и скорости к начальным
-        renderGridObj.setOnRestart(this::startNewGame);
-
-        currentGameLevel = 1;
-        moveSpeed = INITIAL_SPEED;
-
-        gameObj = new Game(20, 10, renderGridObj);
-        gameObj.renderField(); // перерисовать пустое поле
-        setupGravity();
-    }
-    private void startMpGame(boolean isHost) {
-        if(isHost){
-            startHostMpGame();
-        }
-        else {
-            startClientMpGame();
-        }
-    }
-
-    private void startHostMpGame() {
-        renderGridObj.setOnRestart(this::startHostMpGame);
-
-        currentGameLevel = 1;
-        moveSpeed = INITIAL_SPEED;
-
-
-        gameObj = new Game(20, 10, renderGridObj,true);
-        if(gameObj.isGameOver()){
-
-        }
-        else {
-            MenuControl = false;
-            gameObj.renderField();
-            setupGravity();
-        }
-    }
-
-    private void startClientMpGame() {
-        renderGridObj.setOnRestart(this::startClientMpGame);
-
-        currentGameLevel = 1;
-        moveSpeed = INITIAL_SPEED;
-
-        gameObj = new Game(20, 10, renderGridObj,false);
-        if(gameObj.isGameOver()){
-
-        }
-        else {
-            MenuControl = false;
-            gameObj.renderField();
-            setupGravity();
-        }
-        MenuControl = false;
-        gameObj = new Game(20, 10, renderGridObj, true);
-        gameObj.renderField();
-        setupGravity();
-    }
-
-    // Цикл имитирующий гравитацию (снижение фигур)
-    private void setupGravity() {
-        if (figureGravitationCycle != null) {
-            figureGravitationCycle.stop();
-        }
-
-        figureGravitationCycle = new Timeline(new KeyFrame(moveSpeed, e -> {
-            gameObj.figureDowner();
-            if (gameObj.getLevel() != currentGameLevel) { // если уровень игры изменился,
-                currentGameLevel = gameObj.getLevel(); // тогда меняем значение currentGameLevel и меняем скорость
-                changeMoveSpeed(currentGameLevel); // меняем скорость
-            }
-            if (gameObj.isGameOver()) { // если игрок проиграл - останавливаем цикл, вызываем окно поражения
-                figureGravitationCycle.stop(); // фигуры больше не будут падать
-                Platform.runLater(() -> renderGridObj.defeatAlert()); // вызов игра поражения
-            }
-        }));
-        figureGravitationCycle.setCycleCount(Timeline.INDEFINITE);
-        figureGravitationCycle.play();
-    }
-
-    // Меняет скорость игры в зависимости от уровня
-    public void changeMoveSpeed(int level) {
-        moveSpeed = Duration.millis(Math.round((Math.pow((0.8 - (level - 1) * 0.007), (level - 1))) * 1000));
-        System.out.println("Current game speed: " + moveSpeed);
-        setupGravity();
-    }
-
 }

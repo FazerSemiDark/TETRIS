@@ -135,14 +135,14 @@ public class TetrisTest {
     void RotationWithCollision(Game gameObj){
         moveFigure(gameObj,16);
         gameObj.renderField();
-        int[][] GlobalCoords = gameObj.GetGlobalCoords();
+        int[][] GlobalCoords = gameObj.getGlobalCoords();
         gameObj.figureRotation();
         gameObj.renderField();
-        int[][] newGlobalCoords = gameObj.GetGlobalCoords();
+        int[][] newGlobalCoords = gameObj.getGlobalCoords();
         assertTrue(Arrays.deepEquals(GlobalCoords,newGlobalCoords));
     }
     void MovingWithCollision(Game gameObj,boolean movidx){
-        int[][] GlobalCoords = gameObj.GetGlobalCoords();
+        int[][] GlobalCoords = gameObj.getGlobalCoords();
         if(movidx){
             gameObj.figureLefter();
         }
@@ -150,7 +150,7 @@ public class TetrisTest {
             gameObj.figureRighter();
         }
         gameObj.renderField();
-        int[][] newGlobalCoords = gameObj.GetGlobalCoords();
+        int[][] newGlobalCoords = gameObj.getGlobalCoords();
         assertTrue(Arrays.deepEquals(GlobalCoords,newGlobalCoords));
     }
     boolean moveFigure(Game gameObj,int dist){

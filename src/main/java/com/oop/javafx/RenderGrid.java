@@ -37,8 +37,6 @@ public class RenderGrid extends RenderGridAbstr {
     private int menuPage = 0;
     private int menuCursorIdx = 0;
 
-    private boolean mpOn = false;
-
     public void setOnRestart(Runnable onRestart) {
         this.onRestart = onRestart;
     }
@@ -84,32 +82,82 @@ public class RenderGrid extends RenderGridAbstr {
 
     @Override
     protected String getIP() {
-        return IP.getText();
+        String ip = IP.getText();
+        if (ip == null) {
+            wrongIP();
+            return null;
+        }
+        ip = ip.trim();
+        if (ip.isEmpty()) {
+            wrongIP();
+            return null;
+        }
+
+        // Проверяем, что это корректный IPv4-адрес
+        String[] parts = ip.split("\\.");
+        if (parts.length != 4) {
+            wrongIP();
+            return null;
+        }
+
+        for (String part : parts) {
+            if (part.isEmpty()) {
+                wrongIP();
+                return null;
+            }
+            // Только цифры, без знаков
+            if (!part.matches("\\d+")) {
+                wrongIP();
+                return null;
+            }
+            // Без ведущих нулей (иначе "01" трактуется как восьмеричное в некоторых парсерах)
+            if (part.length() > 1 && part.startsWith("0")) {
+                wrongIP();
+                return null;
+            }
+            int value;
+            try {
+                value = Integer.parseInt(part);
+            } catch (NumberFormatException e) {
+                wrongIP();
+                return null;
+            }
+            if (value < 0 || value > 255) {
+                wrongIP();
+                return null;
+            }
+        }
+        return ip;
     }
+
     @Override
     protected int getPORT() {
-        int port;
-        try {
-            port = Integer.parseInt(PORT.getText());
-        }
-        catch (NumberFormatException e) {
+        String text = PORT.getText();
+        if (text == null || text.trim().isEmpty()) {
+            wrongPORT();
             return -1;
         }
-        return port;
+        try {
+            int port = Integer.parseInt(text.trim());
+            if (port < 1 || port > 65535) {
+                wrongPORT();
+                return -1;
+            }
+            return port;
+        } catch (NumberFormatException e) {
+            wrongPORT();
+            return -1;
+        }
     }
-    @Override
-    protected void wrongIP(){
+
+    private void wrongIP() {
         IP.clear();
         IP.setPromptText("Неверный IP адрес");
     }
-    @Override
-    protected void wrongPORT(){
+
+    private void wrongPORT(){
         PORT.clear();
         PORT.setPromptText("Неверный ПОРТ");
-    }
-    @Override
-    public void setMultiplayer(boolean mp) {
-        mpOn = mp;
     }
 
 

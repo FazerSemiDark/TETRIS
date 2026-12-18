@@ -8,7 +8,7 @@ import java.util.Random;
 public class Game {
     private boolean gameOver = false; // проиграл или игрок
     private int level = 1; // текущий уровень игры
-    private int countFullLines = 0; // счётчик очищенных линий игроком, когда достигает 10 обнуляется, но level + 1
+    private int countFullLines = 0; // счётчик очищенных линий игроком, когда достигает 10, обнуляется, но level + 1
 
     private int TotalScores = 0;
     private int ScoresMod = 1;
@@ -27,7 +27,7 @@ public class Game {
     // Глобальные координаты точек
     private final int[] xCoords = new int[4];
     private final int[] yCoords = new int[4];
-    private final int[] lastXCoords;
+    private final int[] lastXCoords = new int[4];
     private final int[] lastYCoords = new int[4];
 
     // Служебный индекс для цикла отрисовки
@@ -36,59 +36,60 @@ public class Game {
     private final TetrisGrid tetrisGridObj;
     private Host hostObj;
     private Client clientObj;
-    private boolean isHost = true;
+    private boolean isHost;
+    private boolean mpOn;
     private int port;
     private String ip;
 
-    public Game(int rows, int columns, RenderGridAbstr render_grid) {// передаём размер поля и реализацию RenderGrid
+    private Runnable onMultiplayerReady;
+
+    public void setOnMultiplayerReady(Runnable r) { this.onMultiplayerReady = r; }
+
+    public Game(int rows, int columns, RenderGridAbstr render_grid) { // передаём размер поля и реализацию RenderGrid
         tetrisGridObj = new TetrisGrid(rows, columns, render_grid);
         createFigure();
     }
 
-    public Game(int rows, int columns, RenderGridAbstr render_grid, boolean isHost) {// передаём размер поля и реализацию RenderGrid
+    public Game(int rows, int columns, RenderGridAbstr render_grid, boolean isHost) { // передаём размер поля и реализацию RenderGrid
         tetrisGridObj = new TetrisGrid(rows, columns, render_grid);
         this.isHost = isHost;
-        if (multiplayer()) {
-            createFigure();
-        }
-        else {
+        if (!multiplayer()) {
             gameOver = true;
         }
+        createFigure();
+        mpOn = true;
     }
+
     private boolean multiplayer() {
-        tetrisGridObj.setMp();
         port = tetrisGridObj.getPort();
         ip = tetrisGridObj.getIp();
         if (isHost) {
             hostObj = new Host();
-//            hostObj.CreateServer(port);
+            if (port <= -1) return false;
             hostObj.setOnRivalGrid(grid ->
                     Platform.runLater(() -> tetrisGridObj.renderGrid.renderRivalGrid(grid)));
+            hostObj.setOnReady(() -> {
+                if (onMultiplayerReady != null) onMultiplayerReady.run();
+            });
             new Thread(() -> hostObj.CreateServer(port)).start();
-            if (true) { // проверка на правильность ip и port
-                tetrisGridObj.wrongIp();
-                tetrisGridObj.wrongPort();
-                return false;
-            }
-        }
-        else {
+        } else {
             clientObj = new Client();
+            if (ip == null || port <= -1) return false;
             clientObj.setOnRivalGrid(grid ->
                     Platform.runLater(() -> tetrisGridObj.renderGrid.renderRivalGrid(grid)));
+            clientObj.setOnReady(() -> {
+                if (onMultiplayerReady != null) onMultiplayerReady.run();
+            });
             new Thread(() -> clientObj.CreateClient(ip, port)).start();
-            if (true)//проверка на правильность port
-            {
-                tetrisGridObj.wrongPort();
-                return false;
-            }
         }
         return true;
     }
-    public void setPort(int p){
+
+    public void setPort(int p) {
         port = p;
     }
     public void setIp(String h){
-        ip = new String(h);
+        ip = h;
     }
 
     public boolean isGameOver() {
@@ -126,7 +127,8 @@ public class Game {
         figureBasePoint[0] = 3;
         figureBasePoint[1] = -2;
     }
-    //создать определенную фигуру
+
+    // Создать определенную фигуру
     protected void createFigure(int num){
         switch (num) {
             case 0: figure = new T();
@@ -152,7 +154,7 @@ public class Game {
         figureBasePoint[1] = -2;
     }
 
-    protected int[][] GetGlobalCoords(){
+    protected int[][] getGlobalCoords(){
         int[][] GlobalCoords = new int[2][4];
         GlobalCoords[0] = Arrays.copyOf(xCoords,4);
         GlobalCoords[1] = Arrays.copyOf(yCoords,4);
@@ -385,9 +387,8 @@ public class Game {
 
     // Обновляем состояние сетки в классе Client или Host при каждом изменении для последующей отправки её к хосту или клиенту
     private void setPlayerGrid() {
-//        if (!mpOn) return; нужно сделать альтернативно
+        if (!mpOn) return;
 
-        CellState[][] rivalGrid;
         if (isHost) {
             hostObj.setPlayerGrid(tetrisGridObj.grid);
             hostObj.sendGrid(); // отправляем своё поле

@@ -56,15 +56,15 @@ public abstract class Figure {
         // сортируем массив
         Arrays.sort(indexList, Comparator.<int[]>comparingInt(p -> p[0]).reversed()
                 .thenComparingInt(p->p[1]));
-        // консольный вывод
-        for (int i = 0; i < 4; i++) {
-            for (int j = 0; j < 2; j++) {
-                System.out.print(indexList[i][j]);
-                System.out.print(' ');
-            }
-            System.out.println();
-        }
-        System.out.println();
+//        // консольный вывод
+//        for (int i = 0; i < 4; i++) {
+//            for (int j = 0; j < 2; j++) {
+//                System.out.print(indexList[i][j]);
+//                System.out.print(' ');
+//            }
+//            System.out.println();
+//        }
+//        System.out.println();
     }
 
 }

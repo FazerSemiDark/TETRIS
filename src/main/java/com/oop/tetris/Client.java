@@ -11,6 +11,9 @@ public class Client {
     private ObjectOutputStream out;
 
     private Consumer<CellState[][]> onRivalGrid;
+    private Runnable onReady;
+
+    public void setOnReady(Runnable r) { this.onReady = r; }
 
     public void setOnRivalGrid(Consumer<CellState[][]> callback) {
         this.onRivalGrid = callback;
@@ -20,17 +23,30 @@ public class Client {
         try {
             Socket server = new Socket();
             server.connect(new InetSocketAddress(host, port), 5000);
-            System.out.println("Подключено к " + host + ":" + port);
+            System.out.println("Подключение к " + host + ":" + port);
+
+            server.setSoTimeout(5000);
+
+            if (!Handshake.clientSide(server.getInputStream(), server.getOutputStream())) {
+                System.out.println("Рукопожатие не пройдено: несовместимый сервер. Разрыв.");
+                server.close();
+                return;
+            }
+            System.out.println("Рукопожатие успешно.");
+            server.setSoTimeout(0);
 
             out = new ObjectOutputStream(new BufferedOutputStream(server.getOutputStream()));
             out.flush();
 
-            // Чтение вынесено в общий класс
             GridReader.start(server, grid -> {
                 currentRivalGrid = grid;
-                if (onRivalGrid != null) onRivalGrid.accept(grid); // вызываем при приходе, чтобы можно было отрисовать поле соперника независимо от хода игра игрока
+                if (onRivalGrid != null) onRivalGrid.accept(grid);
             });
 
+            if (onReady != null) onReady.run();
+
+        } catch (java.net.SocketTimeoutException e) {
+            System.out.println("Рукопожатие не пройдено: сервер не отвечает.");
         } catch (IOException e) {
             System.out.println("Ошибка подключения: " + e.getMessage());
         }
@@ -46,10 +62,6 @@ public class Client {
         } catch (IOException e) {
             System.out.println("Ошибка отправки: " + e.getMessage());
         }
-    }
-
-    public CellState[][] getRivalGrid() {
-        return currentRivalGrid;
     }
 
     public void setPlayerGrid(CellState[][] playerGrid) {
