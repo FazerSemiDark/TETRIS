@@ -80,7 +80,7 @@ public class TetrisTest {
     }
     void figureRotationCycle(Figure f,int[][][] rotations){
         int x = 0;
-        for(x = 0;x<4;x++){
+        for(x = 0; x < 4; x++){
             f.figureRotate();
             if(!Arrays.deepEquals(f.getIdxL(),rotations[x])) {
                 System.out.println(Arrays.deepToString(f.getIdxL()));
@@ -89,12 +89,12 @@ public class TetrisTest {
                 break;
             }
         }
-        assertTrue(x==4);
+        assertTrue(x == 4);
     }
     @Test
-    void CollisionTest(){
+    void CollisionTest() {
         ConsoleRenderGrid RenderGridObj = new ConsoleRenderGrid();
-        Game gameObj = new Game(20,10, RenderGridObj, false);
+        Game gameObj = new Game(20,10, RenderGridObj);
         makeFigureWalls(gameObj);
 
         makeFigureOnField(gameObj,0);
@@ -104,7 +104,7 @@ public class TetrisTest {
         MovingWithCollision(gameObj,true);
         MovingWithCollision(gameObj,false);
 
-        for(int i =1;i<7;i++){
+        for (int i = 1; i < 7; i++) {
             RenderGridObj = new ConsoleRenderGrid();
             gameObj = new Game(20,10, RenderGridObj, false);
             makeFigureWalls(gameObj);
@@ -170,7 +170,7 @@ public class TetrisTest {
     @Test
     void endgameTest(){
         ConsoleRenderGrid RenderGridObj = new ConsoleRenderGrid();
-        Game gameObj = new Game(20,10, RenderGridObj, false);
+        Game gameObj = new Game(20,10, RenderGridObj);
         for(int i = 0;i<2;i++){
             System.out.println(moveFigure(gameObj,20));
             gameObj.renderField();

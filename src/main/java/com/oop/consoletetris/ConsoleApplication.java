@@ -25,7 +25,7 @@ public class ConsoleApplication {
         switch(input){
             case "a":
             case "ф":
-                gameObj = new Game(20,10, RenderGridObj,false);
+                gameObj = new Game(20,10, RenderGridObj);
                 break;
             case "c":
             case "с":
@@ -91,7 +91,7 @@ public class ConsoleApplication {
                 if(input.equals("n")) break;
                 else if(input.equals("y")){
                     RenderGridObj = new ConsoleRenderGrid();
-                    gameObj = new Game(20,10, RenderGridObj,false);
+                    gameObj = new Game(20,10, RenderGridObj);
                     inputThread = new Thread(inputRun);
                     GameThread = new Thread(GameRun);
                     inputThread.start();

@@ -25,6 +25,18 @@
         protected void setMp(){
             renderGrid.setMultiplayer(true);
         }
+        protected String getIp(){
+            return renderGrid.getIP();
+        }
+        protected int getPort(){
+            return  renderGrid.getPORT();
+        }
+        protected void wrongIp(){
+            renderGrid.wrongIP();
+        }
+        protected void wrongPort(){
+            renderGrid.wrongPORT();
+        }
 
         protected void makeField(){
             renderGrid.render();

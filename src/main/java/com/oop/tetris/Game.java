@@ -37,34 +37,58 @@ public class Game {
     private Host hostObj;
     private Client clientObj;
     private boolean isHost = true;
-    private final boolean mpOn;
+    private int port;
+    private String ip;
 
-    public Game(int rows, int columns, RenderGridAbstr render_grid, boolean mpOn) { // передаём размер поля и реализацию RenderGrid
+    public Game(int rows, int columns, RenderGridAbstr render_grid) {// передаём размер поля и реализацию RenderGrid
         tetrisGridObj = new TetrisGrid(rows, columns, render_grid);
-        this.mpOn = mpOn;
-        if (mpOn) {
-            multiplayer();
-        }
         createFigure();
-        lastXCoords = new int[4];
     }
 
-    private void multiplayer() {
+    public Game(int rows, int columns, RenderGridAbstr render_grid, boolean isHost) {// передаём размер поля и реализацию RenderGrid
+        tetrisGridObj = new TetrisGrid(rows, columns, render_grid);
+        this.isHost = isHost;
+        if (multiplayer()) {
+            createFigure();
+        }
+        else {
+            gameOver = true;
+        }
+    }
+    private boolean multiplayer() {
         tetrisGridObj.setMp();
-        int port = 8080;
-        String host = "192.168.1.11";
+        port = tetrisGridObj.getPort();
+        ip = tetrisGridObj.getIp();
         if (isHost) {
             hostObj = new Host();
+//            hostObj.CreateServer(port);
             hostObj.setOnRivalGrid(grid ->
                     Platform.runLater(() -> tetrisGridObj.renderGrid.renderRivalGrid(grid)));
             new Thread(() -> hostObj.CreateServer(port)).start();
+            if (true) { // проверка на правильность ip и port
+                tetrisGridObj.wrongIp();
+                tetrisGridObj.wrongPort();
+                return false;
+            }
         }
         else {
             clientObj = new Client();
             clientObj.setOnRivalGrid(grid ->
                     Platform.runLater(() -> tetrisGridObj.renderGrid.renderRivalGrid(grid)));
-            new Thread(() -> clientObj.CreateClient(host, port)).start();
+            new Thread(() -> clientObj.CreateClient(ip, port)).start();
+            if (true)//проверка на правильность port
+            {
+                tetrisGridObj.wrongPort();
+                return false;
+            }
         }
+        return true;
+    }
+    public void setPort(int p){
+        port = p;
+    }
+    public void setIp(String h){
+        ip = new String(h);
     }
 
     public boolean isGameOver() {
@@ -341,7 +365,7 @@ public class Game {
                 score = score * 2 + 100; // добавляем очки за стирание линий
                 if (countFullLines >= 10) { // проверяем достаточно ли игрок очистил линий для повышения уровня
                     level++;
-                    ScoresMod*=1.5; // увеличиваем приход очков при повышении уровня
+                    ScoresMod *= 1.5; // увеличиваем приход очков при повышении уровня
                     countFullLines = 0;
                 }
             }
@@ -361,7 +385,7 @@ public class Game {
 
     // Обновляем состояние сетки в классе Client или Host при каждом изменении для последующей отправки её к хосту или клиенту
     private void setPlayerGrid() {
-        if (!mpOn) return;
+//        if (!mpOn) return; нужно сделать альтернативно
 
         CellState[][] rivalGrid;
         if (isHost) {

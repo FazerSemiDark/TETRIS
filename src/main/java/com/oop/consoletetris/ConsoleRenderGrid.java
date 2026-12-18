@@ -48,6 +48,14 @@ public class ConsoleRenderGrid extends RenderGridAbstr {
 
     ;
     @Override
+    protected int getPORT() {return 0;};
+    @Override
+    protected String getIP(){return "";};
+    @Override
+    protected void wrongPORT(){};
+    @Override
+    protected  void wrongIP(){};
+    @Override
     protected void render() {// отрисовка поля
         System.out.print("ОЧКИ: ");
         System.out.println(score);
@@ -60,6 +68,16 @@ public class ConsoleRenderGrid extends RenderGridAbstr {
         else renderField();
 
     }
+
+
+    @Override
+    protected void RenderMenu() {};
+    @Override
+    protected void RenderMpMenu() {};
+    @Override
+    protected void RenderMpConnection() {};
+    @Override
+    protected void RenderMakeMp() {};
 
     private void renderField(){
         for (int i = 0; i < ROWS; i++) {
