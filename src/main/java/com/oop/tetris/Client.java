@@ -2,12 +2,19 @@ package com.oop.tetris;
 
 import java.io.*;
 import java.net.*;
+import java.util.function.Consumer;
 
 public class Client {
     private volatile CellState[][] currentRivalGrid;
     private CellState[][] currentPlayerGrid;
 
     private ObjectOutputStream out;
+
+    private Consumer<CellState[][]> onRivalGrid;
+
+    public void setOnRivalGrid(Consumer<CellState[][]> callback) {
+        this.onRivalGrid = callback;
+    }
 
     public void CreateClient(String host, int port) {
         try {
@@ -19,7 +26,10 @@ public class Client {
             out.flush();
 
             // Чтение вынесено в общий класс
-            GridReader.start(server, grid -> currentRivalGrid = grid);
+            GridReader.start(server, grid -> {
+                currentRivalGrid = grid;
+                if (onRivalGrid != null) onRivalGrid.accept(grid); // вызываем при приходе, чтобы можно было отрисовать поле соперника независимо от хода игра игрока
+            });
 
         } catch (IOException e) {
             System.out.println("Ошибка подключения: " + e.getMessage());

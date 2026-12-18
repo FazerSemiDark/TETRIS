@@ -1,5 +1,7 @@
 package com.oop.tetris;
 
+import javafx.application.Platform;
+
 import java.util.Arrays;
 import java.util.Random;
 
@@ -53,11 +55,15 @@ public class Game {
         String host = "192.168.1.11";
         if (isHost) {
             hostObj = new Host();
-            hostObj.CreateServer(port);
+            hostObj.setOnRivalGrid(grid ->
+                    Platform.runLater(() -> tetrisGridObj.renderGrid.renderRivalGrid(grid)));
+            new Thread(() -> hostObj.CreateServer(port)).start();
         }
         else {
             clientObj = new Client();
-            clientObj.CreateClient(host, port);
+            clientObj.setOnRivalGrid(grid ->
+                    Platform.runLater(() -> tetrisGridObj.renderGrid.renderRivalGrid(grid)));
+            new Thread(() -> clientObj.CreateClient(host, port)).start();
         }
     }
 
@@ -176,7 +182,6 @@ public class Game {
         else {
             figureDraw(xCoords, yCoords, countFillCells);
         }
-        setPlayerGrid();
     }
 
     public void figureLefter() {
@@ -362,17 +367,9 @@ public class Game {
         if (isHost) {
             hostObj.setPlayerGrid(tetrisGridObj.grid);
             hostObj.sendGrid(); // отправляем своё поле
-            rivalGrid = hostObj.getRivalGrid(); // принимаем поле соперника
         } else {
             clientObj.setPlayerGrid(tetrisGridObj.grid);
             clientObj.sendGrid(); // отправляем своё поле
-            rivalGrid = clientObj.getRivalGrid(); // принимаем поле соперника
-        }
-
-        if (rivalGrid != null) {
-            tetrisGridObj.renderGrid.renderRivalGrid(rivalGrid);
-        } else {
-            System.out.println("rivalGrid == null");
         }
     }
 }

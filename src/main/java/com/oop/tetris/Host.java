@@ -2,12 +2,19 @@ package com.oop.tetris;
 
 import java.io.*;
 import java.net.*;
+import java.util.function.Consumer;
 
 public class Host {
     private volatile CellState[][] currentRivalGrid; // текущее состояние игрового поля противника
     private CellState[][] currentPlayerGrid; // текущее состояние игрового поля игрока
 
     private ObjectOutputStream out;
+
+    private Consumer<CellState[][]> onRivalGrid; // <-- колбэк
+
+    public void setOnRivalGrid(Consumer<CellState[][]> callback) {
+        this.onRivalGrid = callback;
+    }
 
     public void CreateServer(int port) {
         try (ServerSocket serverSocket = new ServerSocket(port)) { // создаём серверный сокет прослушивающий заданный порт
@@ -19,7 +26,10 @@ public class Host {
             out.flush();
 
             // Чтение вынесено в общий класс
-            GridReader.start(client, grid -> currentRivalGrid = grid);
+            GridReader.start(client, grid -> {
+                currentRivalGrid = grid;
+                if (onRivalGrid != null) onRivalGrid.accept(grid);
+            });
 
         } catch (IOException e) {
             System.out.println("Ошибка сервера: " + e.getMessage());
