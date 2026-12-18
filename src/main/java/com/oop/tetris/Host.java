@@ -43,6 +43,16 @@ public class Host {
     }
 
     public void setPlayerGrid(CellState[][] playerGrid) {
-        currentPlayerGrid = playerGrid;
+        // Копируем, чтобы отправить снимок, а не ссылку на живой массив
+        this.currentPlayerGrid = copyGrid(playerGrid);
+    }
+
+    private static CellState[][] copyGrid(CellState[][] src) {
+        if (src == null) return null;
+        CellState[][] dst = new CellState[src.length][];
+        for (int i = 0; i < src.length; i++) {
+            dst[i] = src[i].clone();
+        }
+        return dst;
     }
 }

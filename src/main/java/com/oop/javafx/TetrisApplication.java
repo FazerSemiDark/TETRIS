@@ -43,7 +43,6 @@ public class TetrisApplication extends Application {
 
                 if (event.getCode() == KeyCode.R) { // поворачивает фигуру на R
                     gameObj.figureRotation();
-
                 }
                 if (event.getCode() == KeyCode.LEFT) {
                     if (!MenuControl) gameObj.figureLefter(); // двигает фигуру влево на клавишу LEFT

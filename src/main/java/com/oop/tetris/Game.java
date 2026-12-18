@@ -176,6 +176,7 @@ public class Game {
         else {
             figureDraw(xCoords, yCoords, countFillCells);
         }
+        setPlayerGrid();
     }
 
     public void figureLefter() {
@@ -218,7 +219,6 @@ public class Game {
         else {
             figureDraw(xCoords, yCoords, countFillCells);
         }
-
     }
 
     // Создает эффект гравитации, фигура постепенно снижается вниз
@@ -256,9 +256,9 @@ public class Game {
         for (int i = 0; i < iterationMax; i++) {
             if (yCoords[i] >= 0) {
                 tetrisGridObj.setFillCell(currentXCoords[i], currentYCoords[i], figure.colour);
-                setPlayerGrid();
             }
         }
+        setPlayerGrid();
     }
 
     private void initGlobalCoords() {
@@ -320,7 +320,7 @@ public class Game {
         }
 
         int y;
-        boolean lastHasCleared = hasCleared; // была ли очитска линии на рпедыдущей фигуре
+        boolean lastHasCleared = hasCleared; // была ли очистка линии на предыдущей фигуре
         hasCleared = false;
         // Проверяем нет ли полных линий в тех точках, в которых зафиксировалась фигура
         for (int j = 0; j < countFillCells; j++) {
@@ -341,7 +341,7 @@ public class Game {
                 }
             }
         }
-        if(hasCleared == lastHasCleared && hasCleared){
+        if (hasCleared == lastHasCleared && hasCleared) {
             ClearLinesBonusMod *= 1.5;
             tetrisGridObj.setCombs(true,(int)(ClearLinesBonusMod)+1);
             score *= ClearLinesBonusMod;
@@ -361,17 +361,20 @@ public class Game {
         CellState[][] rivalGrid;
         if (isHost) {
             hostObj.setPlayerGrid(tetrisGridObj.grid);
-            hostObj.sendGrid();          // отправляем своё поле
-            rivalGrid = hostObj.getRivalGrid();
+            hostObj.sendGrid(); // отправляем своё поле
+            rivalGrid = hostObj.getRivalGrid(); // принимаем поле соперника
         } else {
             clientObj.setPlayerGrid(tetrisGridObj.grid);
-            clientObj.sendGrid();        // отправляем своё поле
-            rivalGrid = clientObj.getRivalGrid();
+            clientObj.sendGrid(); // отправляем своё поле
+            rivalGrid = clientObj.getRivalGrid(); // принимаем поле соперника
         }
 
         if (rivalGrid != null) {
-            tetrisGridObj.renderGrid.renderRivalGrid(rivalGrid); // рисуем поле соперника целиком
+            tetrisGridObj.renderGrid.renderRivalGrid(rivalGrid);
+        } else {
+            System.out.println("rivalGrid == null");
         }
     }
 }
+
 

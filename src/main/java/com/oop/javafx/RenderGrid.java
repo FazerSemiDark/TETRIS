@@ -248,12 +248,12 @@ public class RenderGrid extends RenderGridAbstr {
     protected void render() {
         gc.setFill(BACKGROUND_COLOR);
         gc.fillRect(0, 0, canvas.getWidth(), canvas.getHeight());
-        if(mpOn) {
-            gc.restore();
-            gc.save();
-            gc.translate((COLS+2) * CELL, 0);
-            drawGrid(true); // рисуем сетку
-        }
+//        if(mpOn) {
+//            gc.restore();
+//            gc.save();
+//            gc.translate((COLS+2) * CELL, 0);
+//            drawGrid(true); // рисуем сетку
+//        }
         drawGrid(false); // рисуем сетку
         renderScores();
 
@@ -308,9 +308,13 @@ public class RenderGrid extends RenderGridAbstr {
     protected void renderRivalGrid(CellState[][] rivalGrid) {
         if (rivalGrid == null) return;
 
-        int shift = (COLS + 2) * CELL; // смещение вправо, как у drawGrid(true)
+        int shift = (COLS + 2) * CELL;
 
-        // Сначала рисуем сетку соперника (линии)
+        // 1. Сначала очищаем область соперника
+        gc.setFill(BACKGROUND_COLOR);
+        gc.fillRect(shift, 0, COLS * CELL, ROWS * CELL);
+
+        // 2. Рисуем сетку (линии)
         gc.setStroke(GRID_COLOR);
         gc.setLineWidth(1);
         for (int x = 0; x < COLS; x++) {
@@ -319,7 +323,7 @@ public class RenderGrid extends RenderGridAbstr {
             }
         }
 
-        // Затем закрашиваем клетки
+        // 3. Закрашиваем клетки
         for (int x = 0; x < COLS; x++) {
             for (int y = 0; y < ROWS; y++) {
                 setFillCellShifted(x, y, rivalGrid[x][y], shift);
