@@ -22,6 +22,7 @@ public class TetrisApplication extends Application {
     RenderGrid renderGridObj;
 
     boolean MenuControl = true;
+    boolean IsPause = false;
 
     @Override
     public void start(Stage stage) {
@@ -38,28 +39,46 @@ public class TetrisApplication extends Application {
             public void handle(KeyEvent event) {
 //                System.out.println(event.getCode());
                 long time = System.nanoTime();
-
-                if (event.getCode() == KeyCode.R) { // поворачивает фигуру на R
-                    gameObj.figureRotation();
-                }
-                if (event.getCode() == KeyCode.LEFT) {
-                    if (!MenuControl) gameObj.figureLefter(); // двигает фигуру влево на клавишу LEFT
-                }
-                if (event.getCode() == KeyCode.RIGHT) { // двигает фигуру вправо на клавишу RIGHT
-                    if (!MenuControl) gameObj.figureRighter();
-                }
-                if (event.getCode() == KeyCode.SPACE) { // хард дроп
-                    if (!MenuControl) gameObj.hardDrop();
+                if(!(MenuControl || IsPause)) {
+                    if (event.getCode() == KeyCode.R) { // поворачивает фигуру на R
+                        gameObj.figureRotation();
+                    }
+                    if (event.getCode() == KeyCode.LEFT) {
+                         gameObj.figureLefter(); // двигает фигуру влево на клавишу LEFT
+                    }
+                    if (event.getCode() == KeyCode.RIGHT) { // двигает фигуру вправо на клавишу RIGHT
+                        gameObj.figureRighter();
+                    }
+                    if (event.getCode() == KeyCode.SPACE) { // хард дроп
+                        gameObj.hardDrop();
+                    }
                 }
                 if (event.getCode() == KeyCode.DOWN) { // снижает фигуру на DOWN
                     if (MenuControl) {
                         renderGridObj.changeTheCursor();
-                    } else {
+                    } else if(!IsPause) {
                         gameObj.figureDowner();
                     }
                 }
                 if (event.getCode() == KeyCode.ENTER) {
-                    System.out.println(renderGridObj.getIP());
+                    if(IsPause){
+                        IsPause=false;
+                        renderGridObj.renderPause(IsPause);
+                        figureGravitationCycle.play();
+                    }
+                }
+                if(event.getCode() == KeyCode.ESCAPE) {
+                    if(IsPause){
+                        IsPause=false;
+                        renderGridObj.renderPause(IsPause);
+                        MenuControl=true;
+                        renderGridObj.RenderMenu();
+                    }
+                    else{
+                        IsPause = true;
+                        renderGridObj.renderPause(IsPause);
+                        figureGravitationCycle.stop();
+                    }
                 }
             }
         });
@@ -80,6 +99,12 @@ public class TetrisApplication extends Application {
                                 case 1:
                                     renderGridObj.RenderMpMenu();
                                     break;
+                                case 2:
+                                     renderGridObj.RenderControlPage();
+                                     break;
+                                case 3:
+                                    Platform.exit();
+                                    break;
                             }
                             break;
                         case 1:
@@ -90,6 +115,10 @@ public class TetrisApplication extends Application {
                                 case 1:
                                     renderGridObj.RenderMakeMp();
                                     break;
+                                case 2:
+                                    renderGridObj.DownThePage();
+                                    renderGridObj.RenderMenu();
+                                    break;
                             }
                             break;
                         case 2:
@@ -98,6 +127,12 @@ public class TetrisApplication extends Application {
                                 startMpGame(false);
                                 //gameObj.Connection();
                             }
+                            else if(cursorIdx == 3){
+                                renderGridObj.DeletePORTtField();
+                                renderGridObj.DeleteIPtField();
+                                renderGridObj.DownThePage(0);
+                                renderGridObj.RenderMpMenu();
+                            }
                             break;
                         case 3:
                             if (cursorIdx == 1) {
@@ -105,6 +140,15 @@ public class TetrisApplication extends Application {
                                 startMpGame(true);
                                 //gameObj.MakeServer();
                             }
+                            else if(cursorIdx == 2){
+                                renderGridObj.DeletePORTtField();
+                                renderGridObj.DownThePage(0);
+                                renderGridObj.RenderMpMenu();
+                            }
+                            break;
+                        case 4:
+                            renderGridObj.DownThePage(0);
+                            renderGridObj.RenderMenu();
                             break;
 
 
