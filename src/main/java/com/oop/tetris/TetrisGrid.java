@@ -28,6 +28,8 @@
         protected int getPort(){
             return  renderGrid.getPORT();
         }
+        protected void wrongIP(){renderGrid.wrongIP();}
+        protected void wrongPORT(){renderGrid.wrongPORT();}
 
         protected void makeField(){
             renderGrid.render();

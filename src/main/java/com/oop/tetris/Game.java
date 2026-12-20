@@ -65,7 +65,10 @@ public class Game {
         ip = tetrisGridObj.getIp();
         if (isHost) {
             hostObj = new Host();
-            if (port <= -1) return false;
+            if(!CorrectPORT()) {
+                tetrisGridObj.wrongPORT();
+                return false;
+            }
             hostObj.setOnRivalGrid(grid ->
                     Platform.runLater(() -> tetrisGridObj.renderGrid.renderRivalGrid(grid)));
             hostObj.setOnReady(() -> {
@@ -74,7 +77,11 @@ public class Game {
             new Thread(() -> hostObj.CreateServer(port)).start();
         } else {
             clientObj = new Client();
-            if (ip == null || port <= -1) return false;
+            if(!(CorrectPORT() && CorrectIp())){
+                if(!CorrectIp()) tetrisGridObj.wrongIP();
+                if(!CorrectPORT()) tetrisGridObj.wrongPORT();
+                return false;
+            }
             clientObj.setOnRivalGrid(grid ->
                     Platform.runLater(() -> tetrisGridObj.renderGrid.renderRivalGrid(grid)));
             clientObj.setOnReady(() -> {
@@ -82,6 +89,51 @@ public class Game {
             });
             new Thread(() -> clientObj.CreateClient(ip, port)).start();
         }
+        return true;
+    }
+    private boolean CorrectIp(){
+        if (ip == null) {
+            return false;
+        }
+        ip = ip.trim();
+        if (ip.isEmpty()) {
+            return false;
+        }
+
+        // Проверяем, что это корректный IPv4-адрес
+        String[] parts = ip.split("\\.");
+        if (parts.length != 4) {
+            return false;
+        }
+
+        for (String part : parts) {
+            if (part.isEmpty()) {
+                return false;
+            }
+            // Только цифры, без знаков
+            if (!part.matches("\\d+")) {
+                return false;
+            }
+            // Без ведущих нулей (иначе "01" трактуется как восьмеричное в некоторых парсерах)
+            if (part.length() > 1 && part.startsWith("0")) {
+                return false;
+            }
+            int value;
+            try {
+                value = Integer.parseInt(part);
+            } catch (NumberFormatException e) {
+                return false;
+            }
+            if (value < 0 || value > 255) {
+                return false;
+            }
+        }
+        return true;
+    }
+    private boolean CorrectPORT(){
+            if (port < 1 || port > 65535) {
+                return false;
+            }
         return true;
     }
 

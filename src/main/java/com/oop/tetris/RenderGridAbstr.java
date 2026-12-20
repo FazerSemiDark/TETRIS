@@ -11,6 +11,8 @@ public abstract class RenderGridAbstr {
     protected abstract void RenderMpConnection();
     protected abstract void RenderMakeMp();
     protected abstract String getIP();
+    protected abstract void wrongIP();
     protected abstract int getPORT();
+    protected abstract void wrongPORT();
     protected abstract void renderRivalGrid(CellState[][] rivalGrid);
 }
