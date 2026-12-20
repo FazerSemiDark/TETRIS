@@ -25,6 +25,8 @@ public class RenderGrid extends RenderGridAbstr {
 
     private TextField IP;
     private TextField PORT;
+    private int shift;
+
     private final int ROWS;
     private  int COLS;
     private final int CELL;
@@ -50,6 +52,7 @@ public class RenderGrid extends RenderGridAbstr {
         this.ROWS = rows;
         this.COLS = cols;
         this.CELL = cell;
+        this.shift = (COLS + 7) * CELL;
         this.canvas = new Canvas(COLS * CELL + 210, ROWS * CELL);
         this.gc = canvas.getGraphicsContext2D();
         this.root = new StackPane(canvas);
@@ -68,10 +71,6 @@ public class RenderGrid extends RenderGridAbstr {
         PORT.setFont(Font.font("Book Antiqua", FontWeight.EXTRA_BOLD, FontPosture.ITALIC, 30));
         PORT.setStyle("-fx-prompt-text-fill: red; -fx-alignment: center; -fx-background-color: black; -fx-border-color: yellow; -fx-text-fill: orange;");
         PORT.setDisable(true);
-    }
-
-    public void resizeWindow() {
-        canvas.setWidth((COLS+1)*CELL*2 + 210);
     }
 
     public Canvas getCanvas() {
@@ -179,12 +178,12 @@ public class RenderGrid extends RenderGridAbstr {
 
     protected void changeThePage(){
         menuPage++;
-        menuCursorIdx=0;
+        menuCursorIdx = 0;
     }
 
     protected void changeThePage(int page){
         menuPage = page;
-        menuCursorIdx=0;
+        menuCursorIdx = 0;
     }
 
     protected int getThePageIdx() {
@@ -481,29 +480,33 @@ public class RenderGrid extends RenderGridAbstr {
         }
     }
 
+    public void resizeCanvas() {
+        canvas.setWidth(canvas.getWidth() + 300);
+    }
+
     @Override
     protected void renderRivalGrid(CellState[][] rivalGrid) {
         if (rivalGrid == null) return;
 
-        int shift = (COLS + 2) * CELL;
+        // Закрашиваем клетки
+        for (int x = 0; x < COLS; x++) {
+            for (int y = 0; y < ROWS; y++) {
+                setFillCellShifted(x, y, rivalGrid[x][y], shift);
+            }
+        }
+    }
 
-        // 1. Сначала очищаем область соперника
+    public void drawRivalGrid() {
+        // Сначала очищаем область соперника
         gc.setFill(BACKGROUND_COLOR);
         gc.fillRect(shift, 0, COLS * CELL, ROWS * CELL);
 
-        // 2. Рисуем сетку (линии)
+        // Рисуем сетку
         gc.setStroke(GRID_COLOR);
         gc.setLineWidth(1);
         for (int x = 0; x < COLS; x++) {
             for (int y = 0; y < ROWS; y++) {
                 gc.strokeRect(x * CELL + 0.5 + shift, y * CELL + 0.5, CELL, CELL);
-            }
-        }
-
-        // 3. Закрашиваем клетки
-        for (int x = 0; x < COLS; x++) {
-            for (int y = 0; y < ROWS; y++) {
-                setFillCellShifted(x, y, rivalGrid[x][y], shift);
             }
         }
     }

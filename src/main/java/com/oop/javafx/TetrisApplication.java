@@ -135,6 +135,7 @@ public class TetrisApplication extends Application {
             }
 
             private void startHostMpGame() {
+                resizeWindow();
                 renderGridObj.setOnRestart(this::startHostMpGame);
                 currentGameLevel = 1;
                 moveSpeed = INITIAL_SPEED;
@@ -144,11 +145,13 @@ public class TetrisApplication extends Application {
                     MenuControl = false;
                     renderGridObj.DeletePORTtField();
                     gameObj.renderField();
+                    renderGridObj.drawRivalGrid();
                     gameObj.setOnMultiplayerReady(() -> Platform.runLater(this::setupGravity));
                 }
             }
 
             private void startClientMpGame() {
+                resizeWindow();
                 renderGridObj.setOnRestart(this::startClientMpGame);
                 currentGameLevel = 1;
                 moveSpeed = INITIAL_SPEED;
@@ -159,8 +162,17 @@ public class TetrisApplication extends Application {
                     renderGridObj.DeletePORTtField();
                     renderGridObj.DeleteIPtField();
                     gameObj.renderField();
+                    renderGridObj.drawRivalGrid();
                     gameObj.setOnMultiplayerReady(() -> Platform.runLater(this::setupGravity));
                 }
+            }
+
+            private void resizeWindow() {
+                double oldX = stage.getX();
+                double newWidth = stage.getWidth() + 300;
+                stage.setWidth(newWidth);
+                stage.setX(oldX); // фиксируем левый край
+                renderGridObj.resizeCanvas();
             }
 
             // Цикл имитирующий гравитацию (снижение фигур)
