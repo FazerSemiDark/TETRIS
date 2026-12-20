@@ -17,6 +17,11 @@ public class ConsoleRenderGrid extends RenderGridAbstr {
     private boolean hasCombination = false;
 
     private boolean multiplayerOn;
+    private int PageIdx = 0;
+    private int InputIpOrPort=0;
+    private String IP;
+    private int PORT;
+
 
     public ConsoleRenderGrid() {
         this(20,10);
@@ -39,17 +44,42 @@ public class ConsoleRenderGrid extends RenderGridAbstr {
 
     @Override
     protected void renderRivalGrid(CellState[][] rivalGrid) {
+        for(int i = 0 ;i < ROWS;i++){
+            for(int j = 0;j<COLS;j++){
+                colourMatrixMp[i][j] = rivalGrid[i][j];
+            }
+        }
     }
 
     @Override
-    protected int getPORT() {return 0;};
-
+    protected int getPORT() {return PORT;};
+    protected void setPORT(String data){
+        try {
+            PORT = Integer.parseInt(data.trim());
+        } catch (NumberFormatException e) {
+            PORT = -1;
+        }
+    }
     @Override
-    protected String getIP(){return "";};
+    protected String getIP(){return IP;};
+    protected boolean setIP(String data){
+        IP = data;
+        if(InputIpOrPort==1){
+            return false;
+        }
+        return true;
+    }
+    protected boolean setMpData(String data){
+        if(InputIpOrPort==2){
+            setPORT(data);
+            return true;
+        }
+        else {
+            return setIP(data);
+        }
+    }
 
-    private void wrongPORT(){};
 
-    private  void wrongIP(){};
 
     @Override
     protected void render() {// отрисовка поля
@@ -67,13 +97,67 @@ public class ConsoleRenderGrid extends RenderGridAbstr {
 
 
     @Override
-    protected void RenderMenu() {};
+    protected void RenderMenu() {
+        System.out.println("\u001B[1;31m"+"TETRIS"+"\u001B[0m");
+        System.out.println();
+        System.out.println("\u001B[1;33m"+"ВЫБЕРИТЕ РЕЖИМ ИГРЫ"+"\u001B[0m");
+        System.out.println("\u001B[1;33m"+"A - Аркада    С - Соревновательный"+"\u001B[0m");
+        ChangeThePage();
+    };
     @Override
-    protected void RenderMpMenu() {};
+    protected void RenderMpMenu() {
+        System.out.println("\u001B[1;33m"+"П - Подключиться    С - Создать"+"\u001B[0m");
+        ChangeThePage();
+    };
     @Override
-    protected void RenderMpConnection() {};
+    protected void RenderMpConnection() {
+        switch(InputIpOrPort){
+            case 0:
+                System.out.println("\u001B[1;33m" + "НАПИШИТЕ IP ХОСТА" + "\u001B[0m");
+                InputIpOrPort++;
+                ChangeThePage();
+                break;
+            case 1:
+                System.out.println("\u001B[1;33m" + "НАПИШИТЕ ПОРТ" + "\u001B[0m");
+                InputIpOrPort++;
+                break;
+            case 2:
+                System.out.println("\u001B[1;33m" + "НАПИШИТЕ IP ХОСТА" + "\u001B[0m");
+                InputIpOrPort=0;
+                break;
+        }
+
+    };
+
     @Override
-    protected void RenderMakeMp() {};
+    protected void wrongPORT(){
+        System.out.println("\u001B[1;31m" + "НЕВЕРНЫЙ ПОРТ" + "\u001B[0m");
+        if(InputIpOrPort == 2){
+            InputIpOrPort = 0;
+        }
+        else InputIpOrPort = 1;
+
+    };
+    @Override
+    protected  void wrongIP(){
+        System.out.println("\u001B[1;31m" + "НЕВЕРНЫЙ IP" + "\u001B[0m");
+        InputIpOrPort=2;
+    };
+    @Override
+    protected void RenderMakeMp() {
+        System.out.println("\u001B[1;33m" + "НАПИШИТЕ ПОРТ" + "\u001B[0m");
+        InputIpOrPort=2;
+        ChangeThePage(4);
+    };
+    private void ChangeThePage(){
+        PageIdx++;
+    }
+    private void ChangeThePage(int x){
+        PageIdx = x;
+    }
+    public int getPageIdx(){
+        return PageIdx;
+    }
 
     private void renderField(){
         for (int i = 0; i < ROWS; i++) {

@@ -11,27 +11,81 @@ public class ConsoleApplication {
     static String input = "";
     private static final long MOVE_SPEED = 1;
     static boolean StopGameFlag = false;
+    private static boolean MenuCycle = true;
 
     public static void main(String[] args) {
         Scanner scan = new Scanner(System.in);
         RenderGridObj = new ConsoleRenderGrid(); // создаём реализацию RenderGrid
 
 
-        System.out.println("\u001B[1;31m"+"TETRIS"+"\u001B[0m");
-        System.out.println();
-        System.out.println("\u001B[1;33m"+"ВЫБЕРИТЕ РЕЖИМ ИГРЫ"+"\u001B[0m");
-        System.out.println("\u001B[1;33m"+"A - Аркада    С - Соревновательный"+"\u001B[0m");
-        input = scan.next();
-        switch(input){
-            case "a":
-            case "ф":
-                gameObj = new Game(20,10, RenderGridObj);
+       while(MenuCycle){
+        switch(RenderGridObj.getPageIdx()){
+            case 0:
+                RenderGridObj.RenderMenu();
                 break;
-            case "c":
-            case "с":
-                gameObj = new Game(20,10, RenderGridObj,true);
+            case 1:
+                switch(input){
+                    case "a":
+                    case "ф":
+                    case "A":
+                    case "Ф":
+                        gameObj=new Game(20,10,RenderGridObj);
+                        MenuCycle=false;
+                        break;
+                    case "c":
+                    case "с":
+                    case "C":
+                    case "С":
+                        RenderGridObj.RenderMpMenu();
+
+                        break;
+                }
                 break;
+            case 2:
+                switch(input){
+                    case "g":
+                    case "п":
+                    case "G":
+                    case "П":
+                        RenderGridObj.RenderMpConnection();
+                        break;
+                    case "c":
+                    case "с":
+                    case "C":
+                    case "С":
+                        RenderGridObj.RenderMakeMp();
+                        break;
+                }
+                break;
+            case 3:
+                System.out.println("sfzsdfas");
+                if(RenderGridObj.setMpData(input)) {
+
+                    gameObj = new Game(20, 10, RenderGridObj, false);
+                    if (gameObj.isGameOver()) RenderGridObj.RenderMpConnection();
+                    else {
+                        MenuCycle = false;
+                    }
+                    break;
+                }
+                else {
+                    RenderGridObj.RenderMpConnection();
+                }
+                break;
+            case 4:
+                RenderGridObj.setMpData(input);
+                gameObj = new Game(20, 10, RenderGridObj, true);
+                if(gameObj.isGameOver()) RenderGridObj.RenderMakeMp();
+                else {
+                    MenuCycle = false;
+                }
+                break;
+
+
+
         }
+           if(MenuCycle) input = scan.next();
+       }
         Runnable inputRun = () -> { // поток ввода
             while (!gameObj.isGameOver()) {
                 input = scan.next();
