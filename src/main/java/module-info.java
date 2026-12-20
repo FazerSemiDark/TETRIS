@@ -6,5 +6,4 @@ module com.example.tetris {
 
     opens com.oop.tetris to javafx.fxml;
     exports com.oop.tetris;
-    exports com.oop.javafx to javafx.graphics;
 }

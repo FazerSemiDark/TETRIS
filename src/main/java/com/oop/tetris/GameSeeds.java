@@ -10,7 +10,7 @@ public class GameSeeds extends Game{
     private int[] seedFigures ;
 
     public GameSeeds(int rows, int columns, RenderGridAbstr render_grid,int seedIdx) {
-        super(rows, columns, render_grid, false);
+        super(rows, columns, render_grid);
         seedIndex = seedIdx;
         seedFigures = new int[21];
         SetSeed();
