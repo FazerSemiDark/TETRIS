@@ -142,6 +142,7 @@ public class TetrisApplication extends Application {
                 gameObj = new Game(20, 10, renderGridObj, true);
                 if (!gameObj.isGameOver()) {
                     MenuControl = false;
+                    renderGridObj.DeletePORTtField();
                     gameObj.renderField();
                     gameObj.setOnMultiplayerReady(() -> Platform.runLater(this::setupGravity));
                 }
@@ -155,6 +156,8 @@ public class TetrisApplication extends Application {
                 gameObj = new Game(20, 10, renderGridObj, false);
                 if (!gameObj.isGameOver()) {
                     MenuControl = false;
+                    renderGridObj.DeletePORTtField();
+                    renderGridObj.DeleteIPtField();
                     gameObj.renderField();
                     gameObj.setOnMultiplayerReady(() -> Platform.runLater(this::setupGravity));
                 }
