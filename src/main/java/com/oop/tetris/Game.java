@@ -45,12 +45,12 @@ public class Game {
 
     public void setOnMultiplayerReady(Runnable r) { this.onMultiplayerReady = r; }
 
-    public Game(int rows, int columns, RenderGridAbstr render_grid) { // передаём размер поля и реализацию RenderGrid
+    public Game(int rows, int columns, RenderGridInterfaceGame render_grid) { // передаём размер поля и реализацию RenderGrid
         tetrisGridObj = new TetrisGrid(rows, columns, render_grid);
         createFigure();
     }
 
-    public Game(int rows, int columns, RenderGridAbstr render_grid, boolean isHost) { // передаём размер поля и реализацию RenderGrid
+    public Game(int rows, int columns, RenderGridInterfaceGame render_grid, boolean isHost) { // передаём размер поля и реализацию RenderGrid
         tetrisGridObj = new TetrisGrid(rows, columns, render_grid);
         this.isHost = isHost;
         if (!multiplayer()) {
@@ -448,6 +448,10 @@ public class Game {
             clientObj.setPlayerGrid(tetrisGridObj.grid);
             clientObj.sendGrid(); // отправляем своё поле
         }
+    }
+
+    public void renderPause(boolean IsPause){
+        tetrisGridObj.renderPause(IsPause);
     }
 }
 

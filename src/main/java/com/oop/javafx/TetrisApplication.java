@@ -1,6 +1,7 @@
 package com.oop.javafx;
 
 import com.oop.tetris.Game;
+import com.oop.tetris.RenderGridInterfaceGame;
 import javafx.animation.KeyFrame;
 import javafx.application.Application;
 import javafx.application.Platform;
@@ -19,7 +20,7 @@ public class TetrisApplication extends Application {
     private Timeline figureGravitationCycle;
     private int currentGameLevel;
     Game gameObj;
-    RenderGrid renderGridObj;
+    RenderGridInterfaceOutJavafx renderGridObj;
 
     boolean MenuControl = true;
     boolean IsPause = false;
@@ -63,20 +64,20 @@ public class TetrisApplication extends Application {
                 if (event.getCode() == KeyCode.ENTER) {
                     if(IsPause){
                         IsPause=false;
-                        renderGridObj.renderPause(IsPause);
+                        gameObj.renderPause(IsPause);
                         figureGravitationCycle.play();
                     }
                 }
                 if(event.getCode() == KeyCode.ESCAPE) {
                     if(IsPause){
                         IsPause=false;
-                        renderGridObj.renderPause(IsPause);
+                        gameObj.renderPause(IsPause);
                         MenuControl=true;
                         renderGridObj.RenderMenu();
                     }
                     else{
                         IsPause = true;
-                        renderGridObj.renderPause(IsPause);
+                        gameObj.renderPause(IsPause);
                         figureGravitationCycle.stop();
                     }
                 }
@@ -164,8 +165,7 @@ public class TetrisApplication extends Application {
 
                 currentGameLevel = 1;
                 moveSpeed = INITIAL_SPEED;
-
-                gameObj = new Game(20, 10, renderGridObj);
+                gameObj = new Game(20, 10, (RenderGridInterfaceGame) renderGridObj);
                 gameObj.renderField(); // перерисовать пустое поле
                 setupGravity();
             }
@@ -183,7 +183,7 @@ public class TetrisApplication extends Application {
                 currentGameLevel = 1;
                 moveSpeed = INITIAL_SPEED;
 
-                gameObj = new Game(20, 10, renderGridObj, true);
+                gameObj = new Game(20, 10,(RenderGridInterfaceGame) renderGridObj, true);
                 if (!gameObj.isGameOver()) {
                     MenuControl = false;
                     renderGridObj.DeletePORTtField();
@@ -197,7 +197,7 @@ public class TetrisApplication extends Application {
                 currentGameLevel = 1;
                 moveSpeed = INITIAL_SPEED;
 
-                gameObj = new Game(20, 10, renderGridObj, false);
+                gameObj = new Game(20, 10,(RenderGridInterfaceGame) renderGridObj, false);
                 if (!gameObj.isGameOver()) {
                     MenuControl = false;
                     renderGridObj.DeletePORTtField();

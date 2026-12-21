@@ -1,7 +1,7 @@
 package com.oop.javafx;
 
 import com.oop.tetris.CellState;
-import com.oop.tetris.RenderGridAbstr;
+import com.oop.tetris.RenderGridInterfaceGame;
 import javafx.application.Platform;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -18,7 +18,7 @@ import javafx.scene.text.FontWeight;
 
 import java.util.Optional;
 
-public class RenderGrid extends RenderGridAbstr {
+public class RenderGrid implements RenderGridInterfaceGame, RenderGridInterfaceOutJavafx {
     private final Canvas canvas;
     private final GraphicsContext gc;
     private final StackPane root;
@@ -97,22 +97,22 @@ public class RenderGrid extends RenderGridAbstr {
 
     public void resizeWindow() {
         canvas.setWidth((COLS+1)*CELL*2 + 210);
-    }
+    }//O
 
     public Canvas getCanvas() {
         return canvas;
-    }
+    }//O
 
-    public StackPane getRoot() {return root;}
+    public StackPane getRoot() {return root;}//O
 
-    @Override
-    protected String getIP() {
+
+    public String getIP() {//G
         String ip = IP.getText();
         return ip;
     }
 
-    @Override
-    protected int getPORT() {
+
+    public int getPORT() {//G
         String text = PORT.getText();
         try {
             int port = Integer.parseInt(text.trim());
@@ -121,21 +121,18 @@ public class RenderGrid extends RenderGridAbstr {
             return -1;
         }
     }
-    @Override
-    protected void wrongIP() {
+    public void wrongIP() {//G
         IP.clear();
         IP.setPromptText("Неверный IP адрес");
     }
-    @Override
-    protected void wrongPORT(){
+    public void wrongPORT(){//G
         PORT.clear();
         PORT.setPromptText("Неверный ПОРТ");
     }
 
 
     // Отрисовка игрового меню
-    @Override
-    protected void RenderMenu() {
+    public void RenderMenu() {//O
         gc.setFill(BACKGROUND_COLOR);
         gc.fillRect(0, 0, canvas.getWidth(), canvas.getHeight());
         // Буква T
@@ -233,7 +230,7 @@ public class RenderGrid extends RenderGridAbstr {
         menuCursorIdx++;
     }
 
-    protected void changeTheCursor(){
+    public void changeTheCursor(){//javafx
         switch(menuPage){
             case 0:
                 changeTheCursorOnMenu();
@@ -253,32 +250,32 @@ public class RenderGrid extends RenderGridAbstr {
         }
     }
 
-    protected void UpThePage(){
+    private void UpThePage(){
         menuPage++;
         menuCursorIdx=0;
     }
 
-    protected void UpThePage(int page){
+    private void UpThePage(int page){
         menuPage = page;
         menuCursorIdx=0;
     }
-    protected void DownThePage(){
+    public void DownThePage(){//Javafx
         menuPage--;
         menuCursorIdx=0;
     }
-    protected void DownThePage(int page){
+    public void DownThePage(int page){//Javafx
         menuPage = page;
         menuCursorIdx=0;
     }
 
-    protected int getThePageIdx() {
+    public int getThePageIdx() {
         return menuPage;
-    }
-    protected int getMenuCursor() {
+    }//Javafx
+    public int getMenuCursor() {
         return menuCursorIdx;
-    }
+    }//Javafx
 
-    protected void RenderControlPage(){
+    public void RenderControlPage(){//O
         gc.setFill(BACKGROUND_COLOR);
         gc.fillRect(0, 0, canvas.getWidth(), canvas.getHeight());
 
@@ -294,8 +291,7 @@ public class RenderGrid extends RenderGridAbstr {
 
         UpThePage(4);
     }
-    @Override
-    protected void RenderMpMenu() {
+    public void RenderMpMenu() {
         gc.setFill(BACKGROUND_COLOR);
         gc.fillRect(0, 0, canvas.getWidth(), canvas.getHeight());
 
@@ -352,8 +348,7 @@ public class RenderGrid extends RenderGridAbstr {
     }
 
 
-    @Override
-    protected void RenderMpConnection() {
+    public void RenderMpConnection() {
         gc.setFill(BACKGROUND_COLOR);
         gc.fillRect(0, 0, canvas.getWidth(), canvas.getHeight());
 
@@ -430,8 +425,7 @@ public class RenderGrid extends RenderGridAbstr {
         menuCursorIdx++;
     }
 
-    @Override
-    protected void RenderMakeMp(){
+    public void RenderMakeMp(){
         PORT.setPromptText("67");
         PORT.requestFocus();
         PORT.setDisable(false);
@@ -491,16 +485,15 @@ public class RenderGrid extends RenderGridAbstr {
         menuCursorIdx++;
     }
 
-    protected void DeleteIPtField(){
+    public void DeleteIPtField(){//Javafx
         root.getChildren().remove(IP);
     }
-    protected void DeletePORTtField(){
+    public void DeletePORTtField(){
         root.getChildren().remove(PORT);
-    }
+    }//Javafx
 
     // Заливка фона
-    @Override
-    protected void render() {
+    public void render() {
         gc.setFill(BACKGROUND_COLOR);
         gc.fillRect(0, 0, canvas.getWidth(), canvas.getHeight());
         drawGrid(false); // рисуем сетку
@@ -510,8 +503,7 @@ public class RenderGrid extends RenderGridAbstr {
     protected void renderScores() {
         renderScores(0);//1 000 000 000
     }
-    @Override
-    protected void renderScores(int scores){
+    public void renderScores(int scores){
         gc.setFill(BACKGROUND_COLOR);
         gc.fillRect(COLS * CELL+52, 100, 120, 50);
         String strScores = Integer.toString(scores);
@@ -520,7 +512,7 @@ public class RenderGrid extends RenderGridAbstr {
         gc.fillText("СЧЁТ: ",COLS * CELL+52,100,100);
         gc.fillText(strScores,(COLS * CELL+90)-13*strScores.length()/2,150,500);
     }
-    protected void renderPause(boolean isPause){
+    public void renderPause(boolean isPause){//G
 
         if(isPause){
             gc.setFill(BACKGROUND_COLOR);
@@ -534,8 +526,7 @@ public class RenderGrid extends RenderGridAbstr {
             gc.fillRect(COLS * CELL+10, 350, 200, 200);
         }
     }
-    @Override
-    protected void renderCombs(boolean hasCombs,int comb){
+    public void renderCombs(boolean hasCombs,int comb){//G
         if (hasCombs) {
             gc.setFill(BACKGROUND_COLOR);
             gc.fillRect(COLS * CELL+52, 200, 120, 50);
@@ -566,8 +557,7 @@ public class RenderGrid extends RenderGridAbstr {
         }
     }
 
-    @Override
-    protected void renderRivalGrid(CellState[][] rivalGrid) {
+    public void renderRivalGrid(CellState[][] rivalGrid) {//G
         if (rivalGrid == null) return;
 
         int shift = (COLS + 2) * CELL;
@@ -624,8 +614,7 @@ public class RenderGrid extends RenderGridAbstr {
     }
 
     // Метод для закраски определённой клетки на определённых координатах
-    @Override
-    protected void setFillCell(int c, int r, CellState color) {
+    public void setFillCell(int c, int r, CellState color) {
         switch (color) {
             case RED:
                 gc.setFill(Color.RED);
@@ -657,8 +646,7 @@ public class RenderGrid extends RenderGridAbstr {
     }
 
     // Метод убирает определённой клетки на определённых координатах
-    @Override
-    protected void setEmptyCell(int c, int r) {
+    public void setEmptyCell(int c, int r) {
         double x = c * CELL, y = r * CELL;
         gc.setFill(BACKGROUND_COLOR);
         gc.fillRect(x, y, CELL, CELL);

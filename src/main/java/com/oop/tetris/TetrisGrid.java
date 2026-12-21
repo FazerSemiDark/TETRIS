@@ -3,7 +3,7 @@
     import java.util.Arrays;
 
     public class TetrisGrid {
-        public RenderGridAbstr renderGrid;
+        public RenderGridInterfaceGame renderGrid;
 
         public int rows;
         public int cols;
@@ -11,7 +11,7 @@
         public final CellState[][] grid;
 
         // Задаём количество строк и столбцов
-        public TetrisGrid(int rws, int clmns, RenderGridAbstr rendGr) { // задаём размер поля и реализацию RenderGrid
+        public TetrisGrid(int rws, int clmns, RenderGridInterfaceGame rendGr) { // задаём размер поля и реализацию RenderGrid
             this.rows = rws;
             this.cols = clmns;
             this.renderGrid = rendGr;
@@ -30,6 +30,9 @@
         }
         protected void wrongIP(){renderGrid.wrongIP();}
         protected void wrongPORT(){renderGrid.wrongPORT();}
+        protected void renderPause(boolean IsPause){
+            renderGrid.renderPause(IsPause);
+        };
 
         protected void makeField(){
             renderGrid.render();
