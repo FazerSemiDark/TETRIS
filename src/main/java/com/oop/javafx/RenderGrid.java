@@ -488,6 +488,8 @@ public class RenderGrid extends RenderGridAbstr {
     protected void renderRivalGrid(CellState[][] rivalGrid) {
         if (rivalGrid == null) return;
 
+        drawRivalGrid();
+
         // Закрашиваем клетки
         for (int x = 0; x < COLS; x++) {
             for (int y = 0; y < ROWS; y++) {
@@ -509,6 +511,22 @@ public class RenderGrid extends RenderGridAbstr {
                 gc.strokeRect(x * CELL + 0.5 + shift, y * CELL + 0.5, CELL, CELL);
             }
         }
+    }
+
+    protected void drawRivalAbsentBanner() {
+        double x = shift;
+        double y = 0;
+        double w = COLS * CELL;
+        double h = ROWS * CELL;
+
+        gc.setFill(new Color(0, 0, 0, 0.65));
+        gc.fillRect(x, y, w, h);
+
+        gc.setFill(Color.BLANCHEDALMOND);
+        gc.setFont(Font.font("Book Antiqua", FontWeight.EXTRA_BOLD, FontPosture.ITALIC, 26));
+        gc.setTextAlign(javafx.scene.text.TextAlignment.CENTER);
+        gc.fillText("ИГРОК\nОТСУТСТВУЕТ", x + w / 2, y + h / 2, w - 20);
+        gc.setTextAlign(javafx.scene.text.TextAlignment.LEFT);
     }
 
     private void setFillCellShifted(int c, int r, CellState color, int shift) {

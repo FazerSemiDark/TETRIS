@@ -143,10 +143,14 @@ public class TetrisApplication extends Application {
                 gameObj = new Game(20, 10, renderGridObj, true);
                 if (!gameObj.isGameOver()) {
                     MenuControl = false;
-                    renderGridObj.DeletePORTtField();
-                    gameObj.renderField();
-                    renderGridObj.drawRivalGrid();
-                    gameObj.setOnMultiplayerReady(() -> Platform.runLater(this::setupGravity));
+                    renderGridObj.DeletePORTtField();// убираем поле для ввода порта
+                    gameObj.renderField();  // заполняем окно чёрным фоном и рисуем поле игрока
+                    renderGridObj.drawRivalGrid(); // рисуем сетку соперника;
+                    renderGridObj.drawRivalAbsentBanner();
+                    gameObj.setOnMultiplayerReady(() -> Platform.runLater(() -> {
+                        renderGridObj.drawRivalGrid(); // при подключении поле перерисовывается и плашка об отсутствии оппонента пропадает
+                        setupGravity(); // фигуры начинают падать
+                    }));
                 }
             }
 
@@ -159,11 +163,11 @@ public class TetrisApplication extends Application {
                 gameObj = new Game(20, 10, renderGridObj, false);
                 if (!gameObj.isGameOver()) {
                     MenuControl = false;
-                    renderGridObj.DeletePORTtField();
-                    renderGridObj.DeleteIPtField();
-                    gameObj.renderField();
-                    renderGridObj.drawRivalGrid();
-                    gameObj.setOnMultiplayerReady(() -> Platform.runLater(this::setupGravity));
+                    renderGridObj.DeletePORTtField(); // убираем поле для ввода порта
+                    renderGridObj.DeleteIPtField(); // убираем поле для ввода айпи
+                    gameObj.renderField();  // заполняем окно чёрным фоном и рисуем поле игрока
+                    renderGridObj.drawRivalGrid(); // рисуем сетку соперника;
+                    gameObj.setOnMultiplayerReady(() -> Platform.runLater(this::setupGravity)); // фигуры начинают падать
                 }
             }
 
