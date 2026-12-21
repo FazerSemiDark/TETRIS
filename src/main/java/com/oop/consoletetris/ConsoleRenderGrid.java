@@ -1,11 +1,11 @@
 package com.oop.consoletetris;
 
 import com.oop.tetris.CellState;
-import com.oop.tetris.RenderGridAbstr;
+import com.oop.tetris.RenderGridInterfaceGame;
 
 import java.util.Arrays;
 
-public class ConsoleRenderGrid extends RenderGridAbstr {
+public class ConsoleRenderGrid implements RenderGridInterfaceGame, RenderGridInterfaceOutConsole {
     private final int ROWS;
     private final int COLS;
 
@@ -42,8 +42,7 @@ public class ConsoleRenderGrid extends RenderGridAbstr {
     }
 
 
-    @Override
-    protected void renderRivalGrid(CellState[][] rivalGrid) {
+    public void renderRivalGrid(CellState[][] rivalGrid) {
         for(int i = 0 ;i < ROWS;i++){
             for(int j = 0;j<COLS;j++){
                 colourMatrixMp[i][j] = rivalGrid[i][j];
@@ -51,25 +50,25 @@ public class ConsoleRenderGrid extends RenderGridAbstr {
         }
     }
 
-    @Override
-    protected int getPORT() {return PORT;};
-    protected void setPORT(String data){
+
+    public int getPORT() {return PORT;};
+    private void setPORT(String data){
         try {
             PORT = Integer.parseInt(data.trim());
         } catch (NumberFormatException e) {
             PORT = -1;
         }
     }
-    @Override
-    protected String getIP(){return IP;};
-    protected boolean setIP(String data){
+
+    public String getIP(){return IP;};
+    private boolean setIP(String data){
         IP = data;
         if(InputIpOrPort==1){
             return false;
         }
         return true;
     }
-    protected boolean setMpData(String data){
+    public boolean setMpData(String data){
         if(InputIpOrPort==2){
             setPORT(data);
             return true;
@@ -81,8 +80,7 @@ public class ConsoleRenderGrid extends RenderGridAbstr {
 
 
 
-    @Override
-    protected void render() {// отрисовка поля
+    public void render() {// отрисовка поля
         System.out.print("ОЧКИ: ");
         System.out.println(score);
         if(hasCombination){
@@ -96,21 +94,20 @@ public class ConsoleRenderGrid extends RenderGridAbstr {
     }
 
 
-    @Override
-    protected void RenderMenu() {
+    public void RenderMenu() {
         System.out.println("\u001B[1;31m"+"TETRIS"+"\u001B[0m");
         System.out.println();
         System.out.println("\u001B[1;33m"+"ВЫБЕРИТЕ РЕЖИМ ИГРЫ"+"\u001B[0m");
         System.out.println("\u001B[1;33m"+"A - Аркада    С - Соревновательный"+"\u001B[0m");
         ChangeThePage();
     };
-    @Override
-    protected void RenderMpMenu() {
+    public void renderPause(boolean IsPause){};
+    public void RenderMpMenu() {
         System.out.println("\u001B[1;33m"+"П - Подключиться    С - Создать"+"\u001B[0m");
         ChangeThePage();
     };
-    @Override
-    protected void RenderMpConnection() {
+
+    public void RenderMpConnection() {
         switch(InputIpOrPort){
             case 0:
                 System.out.println("\u001B[1;33m" + "НАПИШИТЕ IP ХОСТА" + "\u001B[0m");
@@ -128,9 +125,8 @@ public class ConsoleRenderGrid extends RenderGridAbstr {
         }
 
     };
-
-    @Override
-    protected void wrongPORT(){
+    public void RenderControlPage(){};
+    public void wrongPORT(){
         System.out.println("\u001B[1;31m" + "НЕВЕРНЫЙ ПОРТ" + "\u001B[0m");
         if(InputIpOrPort == 2){
             InputIpOrPort = 0;
@@ -138,13 +134,11 @@ public class ConsoleRenderGrid extends RenderGridAbstr {
         else InputIpOrPort = 1;
 
     };
-    @Override
-    protected  void wrongIP(){
+    public void wrongIP(){
         System.out.println("\u001B[1;31m" + "НЕВЕРНЫЙ IP" + "\u001B[0m");
         InputIpOrPort=2;
     };
-    @Override
-    protected void RenderMakeMp() {
+    public void RenderMakeMp() {
         System.out.println("\u001B[1;33m" + "НАПИШИТЕ ПОРТ" + "\u001B[0m");
         InputIpOrPort=2;
         ChangeThePage(4);
@@ -271,20 +265,16 @@ public class ConsoleRenderGrid extends RenderGridAbstr {
         }
     }
 
-    @Override
-    protected void setFillCell(int c, int r, CellState color) {//помечает клетку как цветную
+    public void setFillCell(int c, int r, CellState color) {//помечает клетку как цветную
         colourMatrix[r][c] = color;
     }
-    @Override
-    protected void setEmptyCell(int r, int c) { // очищает клетку
+    public void setEmptyCell(int r, int c) { // очищает клетку
         colourMatrix[c][r] = CellState.EMPTY;
     }
-    @Override
-    protected void renderScores(int scores){
+    public void renderScores(int scores){
         score = scores;
     };
-    @Override
-    protected void renderCombs(boolean hasCombs,int Comb){
+    public void renderCombs(boolean hasCombs,int Comb){
         hasCombination = hasCombs;
         combination = Comb;
     };
