@@ -5,8 +5,7 @@ import javafx.scene.canvas.Canvas;
 import javafx.scene.layout.StackPane;
 
 public interface RenderGridInterfaceOutJavafx extends RenderGridInterfaceOut {
-    void resizeWindow();
-    Canvas getCanvas();
+    void resizeCanvas();
     StackPane getRoot();
     void changeTheCursor();
     void DownThePage();

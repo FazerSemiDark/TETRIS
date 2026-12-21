@@ -189,7 +189,7 @@ public class TetrisApplication extends Application {
                     MenuControl = false;
                     renderGridObj.DeletePORTtField();
                     gameObj.renderField();
-                    renderGridObj.drawRivalGrid();
+                    //renderGridObj.drawRivalGrid();
                     gameObj.setOnMultiplayerReady(() -> Platform.runLater(this::setupGravity));
                 }
             }
@@ -206,7 +206,7 @@ public class TetrisApplication extends Application {
                     renderGridObj.DeletePORTtField();
                     renderGridObj.DeleteIPtField();
                     gameObj.renderField();
-                    renderGridObj.drawRivalGrid();
+                    //renderGridObj.drawRivalGrid();
                     gameObj.setOnMultiplayerReady(() -> Platform.runLater(this::setupGravity));
                 }
             }

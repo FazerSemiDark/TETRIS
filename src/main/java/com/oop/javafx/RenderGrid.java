@@ -18,14 +18,13 @@ import javafx.scene.text.FontWeight;
 
 import java.util.Optional;
 
-public class RenderGrid implements RenderGridInterfaceGame, RenderGridInterfaceOutJavafx {
+public class RenderGrid implements RenderGridInterfaceOutJavafx, RenderGridInterfaceGame {
     private final Canvas canvas;
     private final GraphicsContext gc;
     private final StackPane root;
 
     private TextField IP;
     private TextField PORT;
-    private int shift;
     private final int ROWS;
     private  int COLS;
     private final int CELL;
@@ -38,7 +37,7 @@ public class RenderGrid implements RenderGridInterfaceGame, RenderGridInterfaceO
     private int menuPage = 0;
     private int menuCursorIdx = 0;
 
-    //TitleParam[0] - размер шрифта, [1] - x координата,[2] - y координата, [3] - макс ширина
+//TitleParam[0] - размер шрифта, [1] - x координата,[2] - y координата, [3] - макс ширина
     //Меню
     private double ArcadaTitleParam[] = new double[] {60,15,300,500};
     private double MpTitleParam[] = new double[] {60,10,350,500};
@@ -76,7 +75,6 @@ public class RenderGrid implements RenderGridInterfaceGame, RenderGridInterfaceO
         this.ROWS = rows;
         this.COLS = cols;
         this.CELL = cell;
-        this.shift = (COLS + 7) * CELL;
         this.canvas = new Canvas(COLS * CELL + 210, ROWS * CELL);
         this.gc = canvas.getGraphicsContext2D();
         this.root = new StackPane(canvas);
@@ -97,21 +95,19 @@ public class RenderGrid implements RenderGridInterfaceGame, RenderGridInterfaceO
         PORT.setDisable(true);
     }
 
-
-    public Canvas getCanvas() {
-        return canvas;
+    public void resizeCanvas() {
+        canvas.setWidth((COLS+1)*CELL*2 + 210);
     }
+
 
     public StackPane getRoot() {return root;}
 
-    @Override
-    protected String getIP() {
+    public String getIP() {
         String ip = IP.getText();
         return ip;
     }
 
-    @Override
-    protected int getPORT() {
+    public int getPORT() {
         String text = PORT.getText();
         try {
             int port = Integer.parseInt(text.trim());
@@ -120,13 +116,11 @@ public class RenderGrid implements RenderGridInterfaceGame, RenderGridInterfaceO
             return -1;
         }
     }
-    @Override
-    protected void wrongIP() {
+    public void wrongIP() {
         IP.clear();
         IP.setPromptText("Неверный IP адрес");
     }
-    @Override
-    protected void wrongPORT(){
+    public void wrongPORT(){
         PORT.clear();
         PORT.setPromptText("Неверный ПОРТ");
     }
@@ -134,7 +128,7 @@ public class RenderGrid implements RenderGridInterfaceGame, RenderGridInterfaceO
 
     // Отрисовка игрового меню
     @Override
-    protected void RenderMenu() {
+    public void RenderMenu() {
         gc.setFill(BACKGROUND_COLOR);
         gc.fillRect(0, 0, canvas.getWidth(), canvas.getHeight());
         // Буква T
@@ -171,19 +165,68 @@ public class RenderGrid implements RenderGridInterfaceGame, RenderGridInterfaceO
         gc.fillRect(453,130,70,25);
         // Кнопка АРКАДА
         gc.setFill(Color.CRIMSON);
-        gc.setFont(Font.font("Book Antiqua", FontWeight.EXTRA_BOLD, FontPosture.ITALIC,100));
-        gc.fillText("АРКАДА",50,300,500);
+        gc.setFont(Font.font("Book Antiqua", FontWeight.EXTRA_BOLD, FontPosture.ITALIC,ArcadaTitleParam[0]));
+        gc.fillText("АРКАДА",ArcadaTitleParam[1], ArcadaTitleParam[2],ArcadaTitleParam[3]);
         // Кнопка СОРЕВНОВАТЕЛЬНЫЙ
         gc.setFill(Color.BLANCHEDALMOND);
-        gc.setFont(Font.font("Book Antiqua", FontWeight.EXTRA_BOLD, FontPosture.ITALIC,100));
-        gc.fillText("СОРЕВНОВАТЕЛЬНЫЙ",10,450,500);
+        gc.setFont(Font.font("Book Antiqua", FontWeight.EXTRA_BOLD, FontPosture.ITALIC,MpTitleParam[0]));
+        gc.fillText("СОРЕВНОВАТЕЛЬНЫЙ",MpTitleParam[1],MpTitleParam[2],MpTitleParam[3]);
         // Кнопка ВЫЙТИ
         gc.setFill(Color.BLANCHEDALMOND);
-        gc.setFont(Font.font("Book Antiqua", FontWeight.EXTRA_BOLD, FontPosture.ITALIC,100));
-        gc.fillText("ВЫЙТИ",60,600,500);
+        gc.setFont(Font.font("Book Antiqua", FontWeight.EXTRA_BOLD, FontPosture.ITALIC,ExitTitleParam[0]));
+        gc.fillText("ВЫЙТИ",ExitTitleParam[1],ExitTitleParam[2],ExitTitleParam[3]);
+        //Кнопка Управление
+        gc.setFill(Color.BLANCHEDALMOND);
+        gc.setFont(Font.font("Book Antiqua", FontWeight.EXTRA_BOLD, FontPosture.ITALIC,ControlTitleParam[0]));
+        gc.fillText("УПРАВЛЕНИЕ",ControlTitleParam[1],ControlTitleParam[2],ControlTitleParam[3]);
+    }
+    private void changeTheCursorOnMenu() {
+        switch(menuCursorIdx) {
+            case 0:
+                gc.setFill(Color.BLANCHEDALMOND);
+                gc.setFont(Font.font("Book Antiqua", FontWeight.EXTRA_BOLD, FontPosture.ITALIC, ArcadaTitleParam[0]));
+                gc.fillText("АРКАДА", ArcadaTitleParam[1], ArcadaTitleParam[2], ArcadaTitleParam[3]);
+
+                gc.setFill(Color.CRIMSON);
+                gc.setFont(Font.font("Book Antiqua", FontWeight.EXTRA_BOLD, FontPosture.ITALIC,MpTitleParam[0]));
+                gc.fillText("СОРЕВНОВАТЕЛЬНЫЙ",MpTitleParam[1],MpTitleParam[2],MpTitleParam[3]);
+                break;
+            case 1:
+
+                gc.setFill(Color.BLANCHEDALMOND);
+                gc.setFont(Font.font("Book Antiqua", FontWeight.EXTRA_BOLD, FontPosture.ITALIC,MpTitleParam[0]));
+                gc.fillText("СОРЕВНОВАТЕЛЬНЫЙ",MpTitleParam[1],MpTitleParam[2],MpTitleParam[3]);
+
+                gc.setFill(Color.CRIMSON);
+                gc.setFont(Font.font("Book Antiqua", FontWeight.EXTRA_BOLD, FontPosture.ITALIC,ControlTitleParam[0]));
+                gc.fillText("УПРАВЛЕНИЕ",ControlTitleParam[1],ControlTitleParam[2],ControlTitleParam[3]);
+                break;
+            case 2:
+                gc.setFill(Color.BLANCHEDALMOND);
+                gc.setFont(Font.font("Book Antiqua", FontWeight.EXTRA_BOLD, FontPosture.ITALIC,ControlTitleParam[0]));
+                gc.fillText("УПРАВЛЕНИЕ",ControlTitleParam[1],ControlTitleParam[2],ControlTitleParam[3]);
+
+                gc.setFill(Color.CRIMSON);
+                gc.setFont(Font.font("Book Antiqua", FontWeight.EXTRA_BOLD, FontPosture.ITALIC,ExitTitleParam[0]));
+                gc.fillText("ВЫЙТИ",ExitTitleParam[1],ExitTitleParam[2],ExitTitleParam[3]);
+                break;
+                case 3:
+                menuCursorIdx =- 1;
+
+                gc.setFill(Color.BLANCHEDALMOND);
+                gc.setFont(Font.font("Book Antiqua", FontWeight.EXTRA_BOLD, FontPosture.ITALIC,ExitTitleParam[0]));
+                gc.fillText("ВЫЙТИ",ExitTitleParam[1],ExitTitleParam[2],ExitTitleParam[3]);
+
+                gc.setFill(Color.CRIMSON);
+                gc.setFont(Font.font("Book Antiqua", FontWeight.EXTRA_BOLD, FontPosture.ITALIC, ArcadaTitleParam[0]));
+                gc.fillText("АРКАДА", ArcadaTitleParam[1], ArcadaTitleParam[2], ArcadaTitleParam[3]);
+                break;
+
+        }
+        menuCursorIdx++;
     }
 
-    protected void changeTheCursor(){
+    public void changeTheCursor(){
         switch(menuPage){
             case 0:
                 changeTheCursorOnMenu();
@@ -197,170 +240,146 @@ public class RenderGrid implements RenderGridInterfaceGame, RenderGridInterfaceO
             case 3:
                 changeTheCursorOnMakeMp();
                 break;
+            case 4:
+                break;
 
         }
     }
 
-    protected void changeThePage(){
+    protected void UpThePage(){
         menuPage++;
         menuCursorIdx=0;
     }
 
-    protected void changeThePage(int page){
+    protected void UpThePage(int page){
+        menuPage = page;
+        menuCursorIdx=0;
+    }
+    public void DownThePage(){
+        menuPage--;
+        menuCursorIdx=0;
+    }
+    public void DownThePage(int page){
         menuPage = page;
         menuCursorIdx=0;
     }
 
-    protected int getThePageIdx() {
+    public int getThePageIdx() {
         return menuPage;
     }
+    public int getMenuCursor() {
+        return menuCursorIdx;
+    }
 
-    private void changeTheCursorOnMenu() {
-        switch(menuCursorIdx) {
-            case 0:
-                gc.setFill(BACKGROUND_COLOR);
-                gc.fillRect(0, 210, 510, 150);
+    public void RenderControlPage(){
+        gc.setFill(BACKGROUND_COLOR);
+        gc.fillRect(0, 0, canvas.getWidth(), canvas.getHeight());
 
-                gc.setFill(Color.BLANCHEDALMOND);
-                gc.setFont(Font.font("Book Antiqua", FontWeight.EXTRA_BOLD, FontPosture.ITALIC, 100));
-                gc.fillText("АРКАДА", 50, 300, 500);
+        gc.setFill(Color.WHITE);
+        gc.setFont(Font.font("Book Antiqua", FontWeight.EXTRA_BOLD, FontPosture.ITALIC, 50));
+        gc.fillText("LEFT - ПЕРЕМЕЩЕНИЕ  ВПРАВО",10,100,500);
+        gc.fillText("RIGHT - ПЕРЕМЕЩЕНИЕ  ВЛЕВО",10,200,500);
+        gc.fillText("DOWN - УСКОРЕНИЕ ПАДЕНИЯ",10,300,500);
+        gc.fillText("R - вращение     SPACE - hard drop",10,400,500);
+        gc.setFill(Color.BLANCHEDALMOND);
+        gc.setFont(Font.font("Book Antiqua", FontWeight.EXTRA_BOLD, FontPosture.ITALIC,ExitTitleParam[0]));
+        gc.fillText("НАЗАД",ExitTitleParam[1], ExitTitleParam[2],ExitTitleParam[3]);
 
-                gc.setFill(BACKGROUND_COLOR);
-                gc.fillRect(0, 310, 510, 150);
+        UpThePage(4);
+    }
+    @Override
+    public void RenderMpMenu() {
+        gc.setFill(BACKGROUND_COLOR);
+        gc.fillRect(0, 0, canvas.getWidth(), canvas.getHeight());
 
-                gc.setFill(Color.CRIMSON);
-                gc.setFont(Font.font("Book Antiqua", FontWeight.EXTRA_BOLD, FontPosture.ITALIC,100));
-                gc.fillText("СОРЕВНОВАТЕЛЬНЫЙ",10,450,500);
-                break;
-            case 1:
-                gc.setFill(BACKGROUND_COLOR);
-                gc.fillRect(0, 310, 510, 150);
+        gc.setFill(Color.CRIMSON);
+        gc.setFont(Font.font("Book Antiqua", FontWeight.EXTRA_BOLD, FontPosture.ITALIC, ConnectTitleParam[0]));
+        gc.fillText("ПОДКЛЮЧИТЬСЯ", ConnectTitleParam[1], ConnectTitleParam[2], ConnectTitleParam[3]);
 
-                gc.setFill(Color.BLANCHEDALMOND);
-                gc.setFont(Font.font("Book Antiqua", FontWeight.EXTRA_BOLD, FontPosture.ITALIC,100));
-                gc.fillText("СОРЕВНОВАТЕЛЬНЫЙ",10,450,500);
+        gc.setFill(Color.BLANCHEDALMOND);
+        gc.setFont(Font.font("Book Antiqua", FontWeight.EXTRA_BOLD, FontPosture.ITALIC,CreateServTitleParam[0]));
+        gc.fillText("СОЗДАТЬ СЕРВЕР",CreateServTitleParam[1], CreateServTitleParam[2],CreateServTitleParam[3]);
 
-                gc.setFill(BACKGROUND_COLOR);
-                gc.fillRect(0, 510, 510, 150);
+        gc.setFill(Color.BLANCHEDALMOND);
+        gc.setFont(Font.font("Book Antiqua", FontWeight.EXTRA_BOLD, FontPosture.ITALIC,ExitTitleParam[0]));
+        gc.fillText("НАЗАД",ExitTitleParam[1], ExitTitleParam[2],ExitTitleParam[3]);
 
-                gc.setFill(Color.CRIMSON);
-                gc.setFont(Font.font("Book Antiqua", FontWeight.EXTRA_BOLD, FontPosture.ITALIC,100));
-                gc.fillText("ВЫЙТИ",60,600,500);
-                break;
-            case 2:
-                menuCursorIdx =- 1;
-                gc.setFill(BACKGROUND_COLOR);
-                gc.fillRect(0, 510, 510, 150);
-
-                gc.setFill(Color.BLANCHEDALMOND);
-                gc.setFont(Font.font("Book Antiqua", FontWeight.EXTRA_BOLD, FontPosture.ITALIC,100));
-                gc.fillText("ВЫЙТИ",60,600,500);
-
-                gc.setFill(BACKGROUND_COLOR);
-                gc.fillRect(0, 210, 510, 150);
-
-                gc.setFill(Color.CRIMSON);
-                gc.setFont(Font.font("Book Antiqua", FontWeight.EXTRA_BOLD, FontPosture.ITALIC, 100));
-                gc.fillText("АРКАДА", 50, 300, 500);
-                break;
-
-        }
-        menuCursorIdx++;
+        UpThePage();
     }
     private void changeTheCursorOnMpSelect() {
         switch(menuCursorIdx){
             case 0:
-                gc.setFill(BACKGROUND_COLOR);
-                gc.fillRect(0, 100, 510, 150);
 
                 gc.setFill(Color.BLANCHEDALMOND);
-                gc.setFont(Font.font("Book Antiqua", FontWeight.EXTRA_BOLD, FontPosture.ITALIC, 100));
-                gc.fillText("ПОДКЛЮЧИТЬСЯ", 50, 200, 400);
-
-                gc.setFill(BACKGROUND_COLOR);
-                gc.fillRect(0, 300, 510, 150);
+                gc.setFont(Font.font("Book Antiqua", FontWeight.EXTRA_BOLD, FontPosture.ITALIC, ConnectTitleParam[0]));
+                gc.fillText("ПОДКЛЮЧИТЬСЯ", ConnectTitleParam[1], ConnectTitleParam[2], ConnectTitleParam[3]);
 
                 gc.setFill(Color.CRIMSON);
-                gc.setFont(Font.font("Book Antiqua", FontWeight.EXTRA_BOLD, FontPosture.ITALIC,100));
-                gc.fillText("СОЗДАТЬ СЕРВЕР",50,400,400);
+                gc.setFont(Font.font("Book Antiqua", FontWeight.EXTRA_BOLD, FontPosture.ITALIC,CreateServTitleParam[0]));
+                gc.fillText("СОЗДАТЬ СЕРВЕР",CreateServTitleParam[1], CreateServTitleParam[2],CreateServTitleParam[3]);
 
                 break;
             case 1:
-                menuCursorIdx =- 1;
-                gc.setFill(BACKGROUND_COLOR);
-                gc.fillRect(0, 100, 510, 150);
-
                 gc.setFill(Color.CRIMSON);
-                gc.setFont(Font.font("Book Antiqua", FontWeight.EXTRA_BOLD, FontPosture.ITALIC, 100));
-                gc.fillText("ПОДКЛЮЧИТЬСЯ", 50, 200, 400);
-
-                gc.setFill(BACKGROUND_COLOR);
-                gc.fillRect(0, 300, 510, 150);
+                gc.setFont(Font.font("Book Antiqua", FontWeight.EXTRA_BOLD, FontPosture.ITALIC,ExitTitleParam[0]));
+                gc.fillText("НАЗАД",ExitTitleParam[1], ExitTitleParam[2],ExitTitleParam[3]);
 
                 gc.setFill(Color.BLANCHEDALMOND);
-                gc.setFont(Font.font("Book Antiqua", FontWeight.EXTRA_BOLD, FontPosture.ITALIC,100));
-                gc.fillText("СОЗДАТЬ СЕРВЕР",50,400,400);
+                gc.setFont(Font.font("Book Antiqua", FontWeight.EXTRA_BOLD, FontPosture.ITALIC,CreateServTitleParam[0]));
+                gc.fillText("СОЗДАТЬ СЕРВЕР",CreateServTitleParam[1], CreateServTitleParam[2],CreateServTitleParam[3]);
                 break;
+            case 2:
+                menuCursorIdx =- 1;
+
+                gc.setFill(Color.CRIMSON);
+                gc.setFont(Font.font("Book Antiqua", FontWeight.EXTRA_BOLD, FontPosture.ITALIC, ConnectTitleParam[0]));
+                gc.fillText("ПОДКЛЮЧИТЬСЯ", ConnectTitleParam[1], ConnectTitleParam[2], ConnectTitleParam[3]);
+
+                gc.setFill(Color.BLANCHEDALMOND);
+                gc.setFont(Font.font("Book Antiqua", FontWeight.EXTRA_BOLD, FontPosture.ITALIC,ExitTitleParam[0]));
+                gc.fillText("НАЗАД",ExitTitleParam[1], ExitTitleParam[2],ExitTitleParam[3]);
+                break;
+
         }
         menuCursorIdx++;
     }
 
-    protected int getMenuCursor() {
-        return menuCursorIdx;
-    }
+
     @Override
-    protected void RenderMpConnection() {
+    public void RenderMpConnection() {
         gc.setFill(BACKGROUND_COLOR);
         gc.fillRect(0, 0, canvas.getWidth(), canvas.getHeight());
 
         gc.setFill(Color.BLANCHEDALMOND);
-        gc.setFont(Font.font("Book Antiqua", FontWeight.EXTRA_BOLD, FontPosture.ITALIC,100));
-        gc.fillText("НАПИШИТЕ IP",10,90,500);
+        gc.setFont(Font.font("Book Antiqua", FontWeight.EXTRA_BOLD, FontPosture.ITALIC,IpConnTitleParam[0]));
+        gc.fillText("НАПИШИТЕ IP",IpConnTitleParam[1],IpConnTitleParam[2],IpConnTitleParam[3]);
 
         IP.setPromptText("255.255.255.255");
         IP.requestFocus();
         root.setAlignment(IP, Pos.TOP_CENTER);
-        root.setMargin(IP,new Insets(130,0,0,0));
+        root.setMargin(IP,new Insets(IndentIpInputField[0],IndentIpInputField[1],IndentIpInputField[2],IndentIpInputField[3]));
         root.getChildren().add(IP);
 
         gc.setFill(Color.BLANCHEDALMOND);
-        gc.setFont(Font.font("Book Antiqua", FontWeight.EXTRA_BOLD, FontPosture.ITALIC,100));
-        gc.fillText("НАПИШИТЕ PORT",10,270,500);
+        gc.setFont(Font.font("Book Antiqua", FontWeight.EXTRA_BOLD, FontPosture.ITALIC,PortConnTitleParam[0]));
+        gc.fillText("НАПИШИТЕ PORT",PortConnTitleParam[1],PortConnTitleParam[2],PortConnTitleParam[3]);
 
         PORT.setPromptText("67");
         PORT.requestFocus();
         root.setAlignment(PORT, Pos.TOP_CENTER);
-        root.setMargin(PORT,new Insets(310,0,0,0));
+        root.setMargin(PORT,new Insets(IndentPortInputFieldCon[0],IndentPortInputFieldCon[1],
+                IndentPortInputFieldCon[2],IndentPortInputFieldCon[3]));
         root.getChildren().add(PORT);
 
         gc.setFill(Color.BLANCHEDALMOND);
-        gc.setFont(Font.font("Book Antiqua", FontWeight.EXTRA_BOLD, FontPosture.ITALIC,100));
-        gc.fillText("ПОДКЛЮЧИТЬСЯ",10,450,500);
-
-        changeThePage();
-    }
-    @Override
-    protected void RenderMakeMp(){
-        PORT.setPromptText("67");
-        PORT.requestFocus();
-        PORT.setDisable(false);
-        root.setAlignment(PORT, Pos.TOP_CENTER);
-        root.setMargin(PORT,new Insets(210,0,0,0));
-        root.getChildren().add(PORT);
-
-
-        gc.setFill(BACKGROUND_COLOR);
-        gc.fillRect(0, 0, canvas.getWidth(), canvas.getHeight());
+        gc.setFont(Font.font("Book Antiqua", FontWeight.EXTRA_BOLD, FontPosture.ITALIC,ConnTitleParam[0]));
+        gc.fillText("ПОДКЛЮЧИТЬСЯ",ConnTitleParam[1],ConnTitleParam[2],ConnTitleParam[3]);
 
         gc.setFill(Color.BLANCHEDALMOND);
-        gc.setFont(Font.font("Book Antiqua", FontWeight.EXTRA_BOLD, FontPosture.ITALIC,100));
-        gc.fillText("НАПИШИТЕ ПОРТ",10,150,500);
+        gc.setFont(Font.font("Book Antiqua", FontWeight.EXTRA_BOLD, FontPosture.ITALIC,ExitTitleParam[0]));
+        gc.fillText("НАЗАД",ExitTitleParam[1], ExitTitleParam[2],ExitTitleParam[3]);
 
-        gc.setFill(Color.BLANCHEDALMOND);
-        gc.setFont(Font.font("Book Antiqua", FontWeight.EXTRA_BOLD, FontPosture.ITALIC,100));
-        gc.fillText("СОЗДАТЬ",10,450,500);
-
-        changeThePage(3);
+        UpThePage();
     }
 
     private void changeTheCursorOnMpConnection(){
@@ -377,83 +396,104 @@ public class RenderGrid implements RenderGridInterfaceGame, RenderGridInterfaceO
                 PORT.setStyle("-fx-prompt-text-fill: yellow; -fx-alignment: center; -fx-background-color: black; -fx-border-color: yellow; -fx-text-fill: orange;");
                 PORT.setDisable(true);
 
-                gc.setFill(BACKGROUND_COLOR);
-                gc.fillRect(0, 450, 510, 150);
+                gc.setFill(Color.CRIMSON);
+                gc.setFont(Font.font("Book Antiqua", FontWeight.EXTRA_BOLD, FontPosture.ITALIC,ConnTitleParam[0]));
+                gc.fillText("ПОДКЛЮЧИТЬСЯ",ConnTitleParam[1],ConnTitleParam[2],ConnTitleParam[3]);
+                break;
+
+            case 2:
+                gc.setFill(Color.BLANCHEDALMOND);
+                gc.setFont(Font.font("Book Antiqua", FontWeight.EXTRA_BOLD, FontPosture.ITALIC,ConnTitleParam[0]));
+                gc.fillText("ПОДКЛЮЧИТЬСЯ",ConnTitleParam[1],ConnTitleParam[2],ConnTitleParam[3]);
 
                 gc.setFill(Color.CRIMSON);
-                gc.setFont(Font.font("Book Antiqua", FontWeight.EXTRA_BOLD, FontPosture.ITALIC,100));
-                gc.fillText("ПОДКЛЮЧИТЬСЯ",10,450,500);
+                gc.setFont(Font.font("Book Antiqua", FontWeight.EXTRA_BOLD, FontPosture.ITALIC,ExitTitleParam[0]));
+                gc.fillText("НАЗАД",ExitTitleParam[1], ExitTitleParam[2],ExitTitleParam[3]);
                 break;
-            case 2:
+            case 3:
                 menuCursorIdx=-1;
                 IP.setStyle("-fx-prompt-text-fill: red; -fx-alignment: center; -fx-background-color: black; -fx-border-color: yellow; -fx-text-fill: orange;");
                 IP.setDisable(false);
 
-                gc.setFill(BACKGROUND_COLOR);
-                gc.fillRect(0, 450, 510, 150);
-
                 gc.setFill(Color.BLANCHEDALMOND);
-                gc.setFont(Font.font("Book Antiqua", FontWeight.EXTRA_BOLD, FontPosture.ITALIC,100));
-                gc.fillText("ПОДКЛЮЧИТЬСЯ",10,450,500);
+                gc.setFont(Font.font("Book Antiqua", FontWeight.EXTRA_BOLD, FontPosture.ITALIC,ExitTitleParam[0]));
+                gc.fillText("НАЗАД",ExitTitleParam[1], ExitTitleParam[2],ExitTitleParam[3]);
                 break;
         }
         menuCursorIdx++;
     }
 
+    @Override
+    public void RenderMakeMp(){
+        PORT.setPromptText("67");
+        PORT.requestFocus();
+        PORT.setDisable(false);
+        root.setAlignment(PORT, Pos.TOP_CENTER);
+        root.setMargin(PORT,new Insets(IndentPortInputFieldCr[0],IndentPortInputFieldCr[1],
+                IndentPortInputFieldCr[2],IndentPortInputFieldCr[3]));
+        root.getChildren().add(PORT);
+
+
+        gc.setFill(BACKGROUND_COLOR);
+        gc.fillRect(0, 0, canvas.getWidth(), canvas.getHeight());
+
+        gc.setFill(Color.BLANCHEDALMOND);
+        gc.setFont(Font.font("Book Antiqua", FontWeight.EXTRA_BOLD, FontPosture.ITALIC,PortCrTitleParam[0]));
+        gc.fillText("НАПИШИТЕ ПОРТ",PortCrTitleParam[1],PortCrTitleParam[2],PortCrTitleParam[3]);
+
+        gc.setFill(Color.BLANCHEDALMOND);
+        gc.setFont(Font.font("Book Antiqua", FontWeight.EXTRA_BOLD, FontPosture.ITALIC,CrTitleParam[0]));
+        gc.fillText("СОЗДАТЬ",CrTitleParam[1],CrTitleParam[2],CrTitleParam[3]);
+
+        gc.setFill(Color.BLANCHEDALMOND);
+        gc.setFont(Font.font("Book Antiqua", FontWeight.EXTRA_BOLD, FontPosture.ITALIC,ExitTitleParam[0]));
+        gc.fillText("НАЗАД",ExitTitleParam[1], ExitTitleParam[2],ExitTitleParam[3]);
+
+        UpThePage(3);
+    }
     private void changeTheCursorOnMakeMp(){
         switch(menuCursorIdx){
             case 0:
                 PORT.setStyle("-fx-prompt-text-fill: yellow; -fx-alignment: center; -fx-background-color: black; -fx-border-color: yellow; -fx-text-fill: orange;");
                 PORT.setDisable(true);
 
-                gc.setFill(BACKGROUND_COLOR);
-                gc.fillRect(0, 450, 510, 150);
-
                 gc.setFill(Color.CRIMSON);
-                gc.setFont(Font.font("Book Antiqua", FontWeight.EXTRA_BOLD, FontPosture.ITALIC,100));
-                gc.fillText("СОЗДАТЬ",10,450,500);
+                gc.setFont(Font.font("Book Antiqua", FontWeight.EXTRA_BOLD, FontPosture.ITALIC,CrTitleParam[0]));
+                gc.fillText("СОЗДАТЬ",CrTitleParam[1],CrTitleParam[2],CrTitleParam[3]);
 
                 break;
             case 1:
+                gc.setFill(Color.CRIMSON);
+                gc.setFont(Font.font("Book Antiqua", FontWeight.EXTRA_BOLD, FontPosture.ITALIC,ExitTitleParam[0]));
+                gc.fillText("НАЗАД",ExitTitleParam[1], ExitTitleParam[2],ExitTitleParam[3]);
+
+                gc.setFill(Color.BLANCHEDALMOND);
+                gc.setFont(Font.font("Book Antiqua", FontWeight.EXTRA_BOLD, FontPosture.ITALIC,CrTitleParam[0]));
+                gc.fillText("СОЗДАТЬ",CrTitleParam[1],CrTitleParam[2],CrTitleParam[3]);
+                break;
+            case 2:
                 menuCursorIdx=-1;
                 PORT.setStyle("-fx-prompt-text-fill: red; -fx-alignment: center; -fx-background-color: black; -fx-border-color: yellow; -fx-text-fill: orange;");
                 PORT.setDisable(false);
 
-                gc.setFill(BACKGROUND_COLOR);
-                gc.fillRect(0, 450, 510, 150);
-
                 gc.setFill(Color.BLANCHEDALMOND);
-                gc.setFont(Font.font("Book Antiqua", FontWeight.EXTRA_BOLD, FontPosture.ITALIC,100));
-                gc.fillText("СОЗДАТЬ",10,450,500);
+                gc.setFont(Font.font("Book Antiqua", FontWeight.EXTRA_BOLD, FontPosture.ITALIC,ExitTitleParam[0]));
+                gc.fillText("НАЗАД",ExitTitleParam[1], ExitTitleParam[2],ExitTitleParam[3]);
                 break;
         }
         menuCursorIdx++;
     }
 
-    protected void DeleteIPtField(){
+    public void DeleteIPtField(){
         root.getChildren().remove(IP);
     }
-    protected void DeletePORTtField(){
+    public void DeletePORTtField(){
         root.getChildren().remove(PORT);
     }
-    @Override
-    protected void RenderMpMenu() {
-        gc.setFill(BACKGROUND_COLOR);
-        gc.fillRect(0, 0, canvas.getWidth(), canvas.getHeight());
 
-        gc.setFill(Color.CRIMSON);
-        gc.setFont(Font.font("Book Antiqua", FontWeight.EXTRA_BOLD, FontPosture.ITALIC, 100));
-        gc.fillText("ПОДКЛЮЧИТЬСЯ", 50, 200, 400);
-
-        gc.setFill(Color.BLANCHEDALMOND);
-        gc.setFont(Font.font("Book Antiqua", FontWeight.EXTRA_BOLD, FontPosture.ITALIC,100));
-        gc.fillText("СОЗДАТЬ СЕРВЕР",50,400,400);
-
-        changeThePage();
-    }
     // Заливка фона
     @Override
-    protected void render() {
+    public void render() {
         gc.setFill(BACKGROUND_COLOR);
         gc.fillRect(0, 0, canvas.getWidth(), canvas.getHeight());
         drawGrid(false); // рисуем сетку
@@ -464,7 +504,7 @@ public class RenderGrid implements RenderGridInterfaceGame, RenderGridInterfaceO
         renderScores(0);//1 000 000 000
     }
     @Override
-    protected void renderScores(int scores){
+    public void renderScores(int scores){
         gc.setFill(BACKGROUND_COLOR);
         gc.fillRect(COLS * CELL+52, 100, 120, 50);
         String strScores = Integer.toString(scores);
@@ -473,8 +513,22 @@ public class RenderGrid implements RenderGridInterfaceGame, RenderGridInterfaceO
         gc.fillText("СЧЁТ: ",COLS * CELL+52,100,100);
         gc.fillText(strScores,(COLS * CELL+90)-13*strScores.length()/2,150,500);
     }
+    public void renderPause(boolean isPause){
+
+        if(isPause){
+            gc.setFill(BACKGROUND_COLOR);
+            gc.setFill(Color.ANTIQUEWHITE);
+            gc.setFont(Font.font("Book Antiqua", FontWeight.EXTRA_BOLD, FontPosture.ITALIC, 32));
+            gc.fillText("ПАУЗА: продолжить - ENTER", COLS * CELL + 10, 400, 200);
+            gc.fillText("в меню - ESC", COLS * CELL + 10, 450, 200);
+        }
+        else{
+            gc.setFill(BACKGROUND_COLOR);
+            gc.fillRect(COLS * CELL+10, 350, 200, 200);
+        }
+    }
     @Override
-    protected void renderCombs(boolean hasCombs,int comb){
+    public void renderCombs(boolean hasCombs, int comb){
         if (hasCombs) {
             gc.setFill(BACKGROUND_COLOR);
             gc.fillRect(COLS * CELL+52, 200, 120, 50);
@@ -505,9 +559,7 @@ public class RenderGrid implements RenderGridInterfaceGame, RenderGridInterfaceO
         }
     }
 
-    public void resizeCanvas() {
-        canvas.setWidth(canvas.getWidth() + 300);
-    }
+    @Override
     public void renderRivalGrid(CellState[][] rivalGrid) {
         if (rivalGrid == null) return;
 
@@ -566,7 +618,7 @@ public class RenderGrid implements RenderGridInterfaceGame, RenderGridInterfaceO
 
     // Метод для закраски определённой клетки на определённых координатах
     @Override
-    protected void setFillCell(int c, int r, CellState color) {
+    public void setFillCell(int c, int r, CellState color) {
         switch (color) {
             case RED:
                 gc.setFill(Color.RED);
@@ -599,7 +651,7 @@ public class RenderGrid implements RenderGridInterfaceGame, RenderGridInterfaceO
 
     // Метод убирает определённой клетки на определённых координатах
     @Override
-    protected void setEmptyCell(int c, int r) {
+    public void setEmptyCell(int c, int r) {
         double x = c * CELL, y = r * CELL;
         gc.setFill(BACKGROUND_COLOR);
         gc.fillRect(x, y, CELL, CELL);
