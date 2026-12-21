@@ -41,9 +41,18 @@ public class Game {
     private int port;
     private String ip;
 
+    private boolean mpErrorAlreadyFired = false;
     private Runnable onMultiplayerReady;
+    private Runnable onMultiplayerError;
 
     public void setOnMultiplayerReady(Runnable r) { this.onMultiplayerReady = r; }
+    public void setOnMultiplayerError(Runnable r) {
+        if (mpErrorAlreadyFired) {
+            r.run();
+        } else {
+            this.onMultiplayerError = r;
+        }
+    }
 
     public Game(int rows, int columns, RenderGridInterfaceGame render_grid) { // передаём размер поля и реализацию RenderGrid
         tetrisGridObj = new TetrisGrid(rows, columns, render_grid);
@@ -53,9 +62,6 @@ public class Game {
     public Game(int rows, int columns, RenderGridInterfaceGame render_grid, boolean isHost) { // передаём размер поля и реализацию RenderGrid
         tetrisGridObj = new TetrisGrid(rows, columns, render_grid);
         this.isHost = isHost;
-        if (!multiplayer()) {
-            gameOver = true;
-        }
         createFigure();
         mpOn = true;
     }
@@ -77,7 +83,7 @@ public class Game {
             new Thread(() -> hostObj.CreateServer(port)).start();
         } else {
             clientObj = new Client();
-            if(!(CorrectPORT() && CorrectIp())){
+            if(!(CorrectPORT() && CorrectIp())) {
                 if(!CorrectIp()) tetrisGridObj.wrongIP();
                 if(!CorrectPORT()) tetrisGridObj.wrongPORT();
                 return false;
@@ -87,10 +93,23 @@ public class Game {
             clientObj.setOnReady(() -> {
                 if (onMultiplayerReady != null) onMultiplayerReady.run();
             });
+            clientObj.setOnError(() -> {
+                mpErrorAlreadyFired = true;
+                if (onMultiplayerError != null) onMultiplayerError.run();
+            });
             new Thread(() -> clientObj.CreateClient(ip, port)).start();
         }
         return true;
     }
+
+    public boolean startMultiplayer() {
+        if (!multiplayer()) {
+            gameOver = true;
+            return false;
+        }
+        return true;
+    }
+
     private boolean CorrectIp(){
         if (ip == null) {
             return false;

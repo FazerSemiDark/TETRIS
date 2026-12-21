@@ -12,8 +12,10 @@ public class Client {
 
     private Consumer<CellState[][]> onRivalGrid;
     private Runnable onReady;
+    private Runnable onError;
 
     public void setOnReady(Runnable r) { this.onReady = r; }
+    public void setOnError(Runnable r) { this.onError = r; }
 
     public void setOnRivalGrid(Consumer<CellState[][]> callback) {
         this.onRivalGrid = callback;
@@ -30,6 +32,7 @@ public class Client {
             if (!Handshake.clientSide(server.getInputStream(), server.getOutputStream())) {
                 System.out.println("Рукопожатие не пройдено: несовместимый сервер. Разрыв.");
                 server.close();
+                if (onError != null) onError.run();   // <-- ошибка
                 return;
             }
             System.out.println("Рукопожатие успешно.");
@@ -47,8 +50,10 @@ public class Client {
 
         } catch (java.net.SocketTimeoutException e) {
             System.out.println("Рукопожатие не пройдено: сервер не отвечает.");
+            if (onError != null) onError.run();
         } catch (IOException e) {
             System.out.println("Ошибка подключения: " + e.getMessage());
+            if (onError != null) onError.run();
         }
     }
 

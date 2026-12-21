@@ -179,41 +179,63 @@ public class TetrisApplication extends Application {
             }
 
             private void startHostMpGame() {
-                resizeWindow();
-                renderGridObj.setOnRestart(this::startHostMpGame);
-                currentGameLevel = 1;
-                moveSpeed = INITIAL_SPEED;
+                renderGridObj.showWaitingConnecting(renderGridObj.getPORT());
+                renderGridObj.DeletePORTtField();
 
-                gameObj = new Game(20, 10,(RenderGridInterfaceGame) renderGridObj, true);
-                if (!gameObj.isGameOver()) {
+                gameObj = new Game(20, 10, (RenderGridInterfaceGame) renderGridObj, true);
+
+                gameObj.setOnMultiplayerReady(() -> Platform.runLater(() -> {
+                    resizeWindow();
+                    renderGridObj.setOnRestart(this::startHostMpGame);
+                    currentGameLevel = 1;
+                    moveSpeed = INITIAL_SPEED;
                     MenuControl = false;
-                    renderGridObj.DeletePORTtField();// убираем поле для ввода порта
-                    gameObj.renderField();  // заполняем окно чёрным фоном и рисуем поле игрока
-                    renderGridObj.drawRivalGrid(); // рисуем сетку соперника;
+                    gameObj.renderField();
+                    renderGridObj.drawRivalGrid();
                     renderGridObj.drawRivalAbsentBanner();
-                    gameObj.setOnMultiplayerReady(() -> Platform.runLater(() -> {
-                        renderGridObj.drawRivalGrid(); // при подключении поле перерисовывается и плашка об отсутствии оппонента пропадает
-                        setupGravity(); // фигуры начинают падать
-                    }));
+                    setupGravity();
+                }));
+
+                if (!gameObj.startMultiplayer()) {
+                    renderGridObj.showConnectionError("0.0.0.0", 0, "Неверный порт");
                 }
             }
 
             private void startClientMpGame() {
-                resizeWindow();
-                renderGridObj.setOnRestart(this::startClientMpGame);
-                currentGameLevel = 1;
-                moveSpeed = INITIAL_SPEED;
+                String ip = renderGridObj.getIP();
+                int port = renderGridObj.getPORT();
 
-                gameObj = new Game(20, 10,(RenderGridInterfaceGame) renderGridObj, false);
-                if (!gameObj.isGameOver()) {
+                // Показываем статус прямо на экране ввода
+                renderGridObj.showConnecting(ip, port);
+
+                // Game создаём, но поля НЕ рисуем и MenuControl НЕ трогаем
+                gameObj = new Game(20, 10, (RenderGridInterfaceGame) renderGridObj, false);
+
+                gameObj.setOnMultiplayerReady(() -> Platform.runLater(() -> {
+                    // Успех: вот теперь убираем поля ввода и начинаем игру
+                    resizeWindow();
+                    renderGridObj.resetConnectionState();
+                    renderGridObj.DeleteIPtField();
+                    renderGridObj.DeletePORTtField();
+                    renderGridObj.setOnRestart(this::startClientMpGame);
+                    currentGameLevel = 1;
+                    moveSpeed = INITIAL_SPEED;
                     MenuControl = false;
-                    renderGridObj.DeletePORTtField(); // убираем поле для ввода порта
-                    renderGridObj.DeleteIPtField(); // убираем поле для ввода айпи
-                    gameObj.renderField();  // заполняем окно чёрным фоном и рисуем поле игрока
-                    renderGridObj.drawRivalGrid(); // рисуем сетку соперника;
-                    gameObj.setOnMultiplayerReady(() -> Platform.runLater(this::setupGravity)); // фигуры начинают падать
+                    gameObj.renderField();
+                    renderGridObj.drawRivalGrid();
+                    setupGravity();
+                }));
+
+                gameObj.setOnMultiplayerError(() -> Platform.runLater(() -> {
+                    // Ошибка: поля остаются, статус меняется на ошибку
+                    renderGridObj.showConnectionError(ip, port, "Не удалось подключиться");
+                }));
+
+                if (!gameObj.startMultiplayer()) {
+                    renderGridObj.showConnectionError(ip, port, "Неверный IP или порт");
                 }
             }
+
 
             private void resizeWindow() {
                 double oldX = stage.getX();

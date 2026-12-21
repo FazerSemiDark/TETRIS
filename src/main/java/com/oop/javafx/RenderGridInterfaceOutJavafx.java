@@ -16,4 +16,12 @@ public interface RenderGridInterfaceOutJavafx extends RenderGridInterfaceOut {
     void DeletePORTtField();
     void defeatAlert();
     void setOnRestart(Runnable onRestart);
+    void showWaitingConnecting(int port);
+    int getPORT();
+    void drawRivalGrid();
+    void drawRivalAbsentBanner();
+    void showConnectionError(String ip, int port, String reason);
+    String getIP();
+    void showConnecting(String ip, int port);
+    void resetConnectionState();
 }

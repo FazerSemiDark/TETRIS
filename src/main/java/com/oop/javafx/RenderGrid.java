@@ -39,6 +39,9 @@ public class RenderGrid implements RenderGridInterfaceOutJavafx, RenderGridInter
     private int menuPage = 0;
     private int menuCursorIdx = 0;
 
+    private boolean connecting = false;
+    private boolean connectionFailed = false;
+
 //TitleParam[0] - размер шрифта, [1] - x координата,[2] - y координата, [3] - макс ширина
     //Меню
     private double ArcadaTitleParam[] = new double[] {60,15,300,500};
@@ -101,7 +104,6 @@ public class RenderGrid implements RenderGridInterfaceOutJavafx, RenderGridInter
     public void resizeCanvas() {
         canvas.setWidth((COLS+1)*CELL*2 + 210);
     }
-
 
     public StackPane getRoot() {return root;}
 
@@ -591,7 +593,7 @@ public class RenderGrid implements RenderGridInterfaceOutJavafx, RenderGridInter
         }
     }
 
-    protected void drawRivalAbsentBanner() {
+    public void drawRivalAbsentBanner() {
         double x = shift;
         double y = 0;
         double w = COLS * CELL;
@@ -607,6 +609,45 @@ public class RenderGrid implements RenderGridInterfaceOutJavafx, RenderGridInter
         gc.setTextAlign(javafx.scene.text.TextAlignment.LEFT);
     }
 
+    protected boolean isConnecting() {
+        return connecting;
+    }
+    protected boolean isConnectionFailed() {
+        return connectionFailed;
+    }
+    public void resetConnectionState() {
+        connecting = false;
+        connectionFailed = false;
+    }
+
+    public void showWaitingConnecting(int port) {
+        drawStatusMessage(Color.YELLOW,"СЕРВЕР СОЗДАН НА ПОРТУ\n" + port);
+    }
+
+    public void showConnecting(String ip, int port) {
+        connecting = true;
+        connectionFailed = false;
+
+        drawStatusMessage(Color.YELLOW, "ИДЁТ ПОДКЛЮЧЕНИЕ\n" + ip + ":" + port);
+    }
+
+    public void showConnectionError(String ip, int port, String reason) {
+        connecting = false;
+        connectionFailed = true;
+
+        drawStatusMessage(Color.CRIMSON, "ОШИБКА ПОДКЛЮЧЕНИЯ\n" + reason);
+    }
+
+    private void drawStatusMessage(Color color, String text) {
+        gc.setFill(BACKGROUND_COLOR);
+        gc.fillRect(0, 475, 510, 65);
+
+        gc.setFill(color);
+        gc.setFont(Font.font("Book Antiqua", FontWeight.EXTRA_BOLD, FontPosture.ITALIC, 28));
+        gc.setTextAlign(javafx.scene.text.TextAlignment.CENTER);
+        gc.fillText(text, 255, 500, 480);
+        gc.setTextAlign(javafx.scene.text.TextAlignment.LEFT);
+    }
     private void setFillCellShifted(int c, int r, CellState color, int shift) {
         switch (color) {
             case RED:
