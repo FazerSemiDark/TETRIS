@@ -1,7 +1,7 @@
 package com.oop.javafx;
 
 import com.oop.tetris.Game;
-import com.oop.tetris.RenderGridInterfaceGame;
+import com.oop.tetris.IRenderGridGame;
 import javafx.animation.KeyFrame;
 import javafx.application.Application;
 import javafx.application.Platform;
@@ -20,7 +20,7 @@ public class TetrisApplication extends Application {
     private Timeline figureGravitationCycle;
     private int currentGameLevel;
     Game gameObj;
-    RenderGridInterfaceOutJavafx renderGridObj;
+    IRenderGridOutJavafx renderGridObj;
 
     boolean MenuControl = true;
     boolean IsPause = false;
@@ -62,7 +62,10 @@ public class TetrisApplication extends Application {
                     }
                 }
                 if (event.getCode() == KeyCode.ENTER) {
-                    if(IsPause){
+                    if(gameObj.isGameOver()){
+                        gameObj.restart();
+                    }
+                    else if(IsPause){
                         IsPause=false;
                         gameObj.renderPause(IsPause);
                         figureGravitationCycle.play();
@@ -72,6 +75,10 @@ public class TetrisApplication extends Application {
                     if(IsPause){
                         IsPause=false;
                         gameObj.renderPause(IsPause);
+                        MenuControl=true;
+                        renderGridObj.RenderMenu();
+                    }
+                    else if(gameObj.isGameOver()){
                         MenuControl=true;
                         renderGridObj.RenderMenu();
                     }
@@ -165,7 +172,7 @@ public class TetrisApplication extends Application {
 
                 currentGameLevel = 1;
                 moveSpeed = INITIAL_SPEED;
-                gameObj = new Game(20, 10, (RenderGridInterfaceGame) renderGridObj);
+                gameObj = new Game(20, 10, (IRenderGridGame) renderGridObj);
                 gameObj.renderField(); // перерисовать пустое поле
                 setupGravity();
             }
@@ -182,7 +189,7 @@ public class TetrisApplication extends Application {
                 renderGridObj.showWaitingConnecting(renderGridObj.getPORT());
                 renderGridObj.DeletePORTtField();
 
-                gameObj = new Game(20, 10, (RenderGridInterfaceGame) renderGridObj, true);
+                gameObj = new Game(20, 10, (IRenderGridGame) renderGridObj, true);
 
                 gameObj.setOnMultiplayerReady(() -> Platform.runLater(() -> {
                     resizeWindow();
@@ -199,6 +206,9 @@ public class TetrisApplication extends Application {
                 if (!gameObj.startMultiplayer()) {
                     renderGridObj.showConnectionError("0.0.0.0", 0, "Неверный порт");
                 }
+                else {
+                    gameObj = new Game(20, 10,(IRenderGridGame) renderGridObj);
+                }
             }
 
             private void startClientMpGame() {
@@ -209,7 +219,7 @@ public class TetrisApplication extends Application {
                 renderGridObj.showConnecting(ip, port);
 
                 // Game создаём, но поля НЕ рисуем и MenuControl НЕ трогаем
-                gameObj = new Game(20, 10, (RenderGridInterfaceGame) renderGridObj, false);
+                gameObj = new Game(20, 10, (IRenderGridGame) renderGridObj, false);
 
                 gameObj.setOnMultiplayerReady(() -> Platform.runLater(() -> {
                     // Успех: вот теперь убираем поля ввода и начинаем игру
@@ -259,7 +269,7 @@ public class TetrisApplication extends Application {
                     }
                     if (gameObj.isGameOver()) { // если игрок проиграл - останавливаем цикл, вызываем окно поражения
                         figureGravitationCycle.stop(); // фигуры больше не будут падать
-                        Platform.runLater(() -> renderGridObj.defeatAlert()); // вызов игра поражения
+                        Platform.runLater(() -> renderGridObj.renderGameOver()); // вызов игра поражения
                     }
                 }));
                 figureGravitationCycle.setCycleCount(Timeline.INDEFINITE);

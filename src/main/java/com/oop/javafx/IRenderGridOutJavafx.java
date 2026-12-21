@@ -1,10 +1,9 @@
 package com.oop.javafx;
 
-import com.oop.tetris.RenderGridInterfaceOut;
-import javafx.scene.canvas.Canvas;
+import com.oop.tetris.IRenderGridOut;
 import javafx.scene.layout.StackPane;
 
-public interface RenderGridInterfaceOutJavafx extends RenderGridInterfaceOut {
+public interface IRenderGridOutJavafx extends IRenderGridOut {
     void resizeCanvas();
     StackPane getRoot();
     void changeTheCursor();
@@ -14,7 +13,7 @@ public interface RenderGridInterfaceOutJavafx extends RenderGridInterfaceOut {
     int getMenuCursor();
     void DeleteIPtField();
     void DeletePORTtField();
-    void defeatAlert();
+    void renderGameOver();
     void setOnRestart(Runnable onRestart);
     void showWaitingConnecting(int port);
     int getPORT();

@@ -1,6 +1,6 @@
 package com.oop.tetris;
 
-public interface RenderGridInterfaceGame {
+public interface IRenderGridGame {
     void render();
     void setFillCell(int c, int r, CellState color);
     void setEmptyCell(int r, int c);
@@ -12,6 +12,7 @@ public interface RenderGridInterfaceGame {
     void wrongPORT();
     void renderRivalGrid(CellState[][] rivalGrid);
     void renderPause(boolean isPause);
+    void Restart();
 }
 
 //public abstract class RenderGridAbstr {

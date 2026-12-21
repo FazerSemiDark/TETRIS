@@ -1,6 +1,6 @@
 package com.oop.tetris;
 
-public interface RenderGridInterfaceOut {
+public interface IRenderGridOut {
     void RenderMenu();
     void RenderMpMenu();
     void RenderMpConnection();

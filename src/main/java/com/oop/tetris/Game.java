@@ -54,12 +54,12 @@ public class Game {
         }
     }
 
-    public Game(int rows, int columns, RenderGridInterfaceGame render_grid) { // передаём размер поля и реализацию RenderGrid
+    public Game(int rows, int columns, IRenderGridGame render_grid) { // передаём размер поля и реализацию RenderGrid
         tetrisGridObj = new TetrisGrid(rows, columns, render_grid);
         createFigure();
     }
 
-    public Game(int rows, int columns, RenderGridInterfaceGame render_grid, boolean isHost) { // передаём размер поля и реализацию RenderGrid
+    public Game(int rows, int columns, IRenderGridGame render_grid, boolean isHost) { // передаём размер поля и реализацию RenderGrid
         tetrisGridObj = new TetrisGrid(rows, columns, render_grid);
         this.isHost = isHost;
         createFigure();
@@ -471,6 +471,10 @@ public class Game {
 
     public void renderPause(boolean IsPause){
         tetrisGridObj.renderPause(IsPause);
+    }
+
+    public void restart(){
+        tetrisGridObj.restart();
     }
 }
 

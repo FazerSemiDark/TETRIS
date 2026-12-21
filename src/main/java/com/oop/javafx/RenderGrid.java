@@ -1,14 +1,11 @@
 package com.oop.javafx;
 
 import com.oop.tetris.CellState;
-import com.oop.tetris.RenderGridInterfaceGame;
-import javafx.application.Platform;
+import com.oop.tetris.IRenderGridGame;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
-import javafx.scene.control.Alert;
-import javafx.scene.control.ButtonType;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.StackPane;
 import javafx.scene.paint.Color;
@@ -16,9 +13,7 @@ import javafx.scene.text.Font;
 import javafx.scene.text.FontPosture;
 import javafx.scene.text.FontWeight;
 
-import java.util.Optional;
-
-public class RenderGrid implements RenderGridInterfaceOutJavafx, RenderGridInterfaceGame {
+public class RenderGrid implements IRenderGridOutJavafx, IRenderGridGame {
     private final Canvas canvas;
     private final GraphicsContext gc;
     private final StackPane root;
@@ -42,7 +37,7 @@ public class RenderGrid implements RenderGridInterfaceOutJavafx, RenderGridInter
     private boolean connecting = false;
     private boolean connectionFailed = false;
 
-//TitleParam[0] - размер шрифта, [1] - x координата,[2] - y координата, [3] - макс ширина
+    //TitleParam[0] - размер шрифта, [1] - x координата,[2] - y координата, [3] - макс ширина
     //Меню
     private double ArcadaTitleParam[] = new double[] {60,15,300,500};
     private double MpTitleParam[] = new double[] {60,10,350,500};
@@ -69,6 +64,9 @@ public class RenderGrid implements RenderGridInterfaceOutJavafx, RenderGridInter
 
     public void setOnRestart(Runnable onRestart) {
         this.onRestart = onRestart;
+    }
+    public void Restart(){
+        onRestart.run();
     }
 
     public RenderGrid(){
@@ -215,7 +213,7 @@ public class RenderGrid implements RenderGridInterfaceOutJavafx, RenderGridInter
                 gc.setFont(Font.font("Book Antiqua", FontWeight.EXTRA_BOLD, FontPosture.ITALIC,ExitTitleParam[0]));
                 gc.fillText("ВЫЙТИ",ExitTitleParam[1],ExitTitleParam[2],ExitTitleParam[3]);
                 break;
-                case 3:
+            case 3:
                 menuCursorIdx =- 1;
 
                 gc.setFill(Color.BLANCHEDALMOND);
@@ -721,22 +719,11 @@ public class RenderGrid implements RenderGridInterfaceOutJavafx, RenderGridInter
         gc.strokeRect(x + 0.5 , y + 0.5, CELL, CELL);
     }
 
-    public void defeatAlert() {
-        Alert gameOverAlert = new Alert(Alert.AlertType.INFORMATION);
-        gameOverAlert.setTitle("GAME OVER");
-        gameOverAlert.setHeaderText("You are defeat!");
-        gameOverAlert.setContentText("Score: ");
-
-        ButtonType restartButton = new ButtonType("Restart");
-        ButtonType exitButton = new ButtonType("Exit");
-        gameOverAlert.getButtonTypes().setAll(restartButton, exitButton);
-
-        Optional<ButtonType> result = gameOverAlert.showAndWait();
-        if (result.isPresent() && result.get() == restartButton) {
-            if (onRestart != null) onRestart.run();
-        }
-        else {
-            Platform.exit();
-        }
+    public void renderGameOver() {
+        gc.setFill(Color.CRIMSON);
+        gc.setFont(Font.font("Book Antiqua", FontWeight.EXTRA_LIGHT, FontPosture.ITALIC,32));
+        gc.fillText("ИГРА ОКОНЧЕНА",COLS * CELL+10,50,200);
+        gc.fillText("ENTER - ЗАНОВО",COLS * CELL+10,400,200);
+        gc.fillText("ESC - МЕНЮ",COLS * CELL+10,450,200);
     }
 }
