@@ -10,7 +10,7 @@ import static org.junit.jupiter.api.Assertions.*;
 public class TetrisTest {
     @Test
     void lineIsFullTest(){
-        TetrisGrid tetrisGridObj = new TetrisGrid(20, 10,new RenderGrid());
+        TetrisGrid tetrisGridObj = new TetrisGrid(20, 10,(IRenderGridGame ) new ConsoleRenderGrid());
         for(int i = 0;i<20;i+=2){
                 for(int j = 0;j<10;j++){
                     tetrisGridObj.setFillCell(j,i,CellState.RED);
@@ -106,7 +106,7 @@ public class TetrisTest {
 
         for (int i = 1; i < 7; i++) {
             RenderGridObj = new ConsoleRenderGrid();
-            gameObj = new Game(20,10, RenderGridObj, false);
+            gameObj = new Game(20,10, RenderGridObj);
             makeFigureWalls(gameObj);
             makeFigureOnField(gameObj,i);
             gameObj.figureRotation();
