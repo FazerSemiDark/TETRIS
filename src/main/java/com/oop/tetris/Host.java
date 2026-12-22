@@ -2,81 +2,80 @@ package com.oop.tetris;
 
 import java.io.*;
 import java.net.*;
-import java.util.function.Consumer;
 
-public class Host {
-    private volatile CellState[][] currentRivalGrid; // текущее состояние игрового поля противника
-    private CellState[][] currentPlayerGrid; // текущее состояние игрового поля игрока
+public class Host extends AbstractPeer {
+    private final int port;
 
-    private ObjectOutputStream out;
+    // Ссылка на ServerSocket, чтобы stop() мог его закрыть и прервать accept()
+    private volatile ServerSocket serverSocket;
 
-    private Consumer<CellState[][]> onRivalGrid;
-    private Runnable onReady;
+    public Host(int port) { this.port = port; }
 
-    public void setOnReady(Runnable r) { this.onReady = r; }
-
-    public void setOnRivalGrid(Consumer<CellState[][]> callback) {
-        this.onRivalGrid = callback;
-    }
-
-    public void CreateServer(int port) {
-        try (ServerSocket serverSocket = new ServerSocket(port)) {
+    @Override
+    public void start() {
+        try {
+            serverSocket = new ServerSocket(port);
             System.out.println("Сервер запущен на порту " + port + ". Ожидание подключения...");
-            Socket client = serverSocket.accept();
+
+            Socket client;
+            try {
+                client = serverSocket.accept();
+            } catch (SocketException e) {
+                // accept() прерван из-за stop() — это нормальная отмена
+                System.out.println("Ожидание подключения отменено.");
+                return;
+            }
+
+            if (cancelled) {
+                closeQuietly(client);
+                return;
+            }
+
             System.out.println("Клиент подключён: " + client.getInetAddress().getHostAddress());
 
-            serverSocket.close();
+            closeQuietly(serverSocket);
+            serverSocket = null;
             client.setSoTimeout(5000);
 
             if (!Handshake.serverSide(client.getInputStream(), client.getOutputStream())) {
                 System.out.println("Рукопожатие не пройдено. Разрыв.");
-                client.close();
+                closeQuietly(client);
+                if (!cancelled) notifyError();
                 return;
             }
             System.out.println("Рукопожатие успешно.");
             client.setSoTimeout(0);
 
-            out = new ObjectOutputStream(new BufferedOutputStream(client.getOutputStream()));
-            out.flush();
+            if (cancelled) {
+                closeQuietly(client);
+                return;
+            }
 
-            GridReader.start(client, grid -> {
-                currentRivalGrid = grid;
-                if (onRivalGrid != null) onRivalGrid.accept(grid);
-            });
+            this.socket = client;
+            initStreams();
 
             // Сообщаем игре, что можно стартовать
-            if (onReady != null) onReady.run();
+            if (!cancelled) notifyReady();
 
         } catch (java.net.SocketTimeoutException e) {
             System.out.println("Рукопожатие не пройдено: клиент не отвечает.");
+            if (!cancelled) notifyError();
         } catch (IOException e) {
-            System.out.println("Ошибка сервера: " + e.getMessage());
+            if (!cancelled) {
+                System.out.println("Ошибка сервера: " + e.getMessage());
+                notifyError();
+            }
+        } finally {
+            closeQuietly(serverSocket);
+            serverSocket = null;
         }
     }
 
-    public synchronized void sendGrid() {
-        if (out == null || currentPlayerGrid == null) {
-            return;
-        }
-        try {
-            out.writeObject(currentPlayerGrid);
-            out.flush();
-        } catch (IOException e) {
-            System.out.println("Ошибка отправки: " + e.getMessage());
-        }
-    }
-
-    public void setPlayerGrid(CellState[][] playerGrid) {
-        // Копируем, чтобы отправить снимок, а не ссылку на живой массив
-        this.currentPlayerGrid = copyGrid(playerGrid);
-    }
-
-    private static CellState[][] copyGrid(CellState[][] src) {
-        if (src == null) return null;
-        CellState[][] dst = new CellState[src.length][];
-        for (int i = 0; i < src.length; i++) {
-            dst[i] = src[i].clone();
-        }
-        return dst;
+    // Закрывает ServerSocket, чтобы прервать accept()
+    @Override
+    public void stop() {
+        super.stop();
+        closeQuietly(serverSocket);
+        serverSocket = null;
     }
 }

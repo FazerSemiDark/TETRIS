@@ -1,25 +1,17 @@
 package com.oop.javafx;
 
-import com.oop.tetris.IRenderGridOut;
-import javafx.scene.layout.StackPane;
+import com.oop.tetris.*;
 
-public interface IRenderGridOutJavafx extends IRenderGridOut {
+public interface IRenderGridOutJavafx extends IRenderGridOut, INetworkInput, INetworkStatus {
     void resizeCanvas();
-    StackPane getRoot();
+    javafx.scene.layout.StackPane getRoot();
     void changeTheCursor();
     void DownThePage();
     void DownThePage(int page);
     int getThePageIdx();
     int getMenuCursor();
-    void DeleteIPtField();
-    void DeletePORTtField();
     void setOnRestart(Runnable onRestart);
-    void showWaitingConnecting(int port);
-    int getPORT();
     void drawRivalGrid();
     void drawRivalAbsentBanner();
-    void showConnectionError(String ip, int port, String reason);
-    String getIP();
-    void showConnecting(String ip, int port);
-    void resetConnectionState();
+    void resetCanvasSize();
 }

@@ -1,5 +1,4 @@
 package com.oop.tetris;
-import com.oop.consoletetris.ConsoleRenderGrid;
 import com.oop.javafx.RenderGrid;
 import org.junit.jupiter.api.Test;
 
@@ -10,7 +9,7 @@ import static org.junit.jupiter.api.Assertions.*;
 public class TetrisTest {
     @Test
     void lineIsFullTest(){
-        TetrisGrid tetrisGridObj = new TetrisGrid(20, 10,(IRenderGridGame ) new ConsoleRenderGrid());
+        TetrisGrid tetrisGridObj = new TetrisGrid(20, 10,(IRenderGridGame ) new RenderGrid());
         for(int i = 0;i<20;i+=2){
                 for(int j = 0;j<10;j++){
                     tetrisGridObj.setFillCell(j,i,CellState.RED);
@@ -93,7 +92,7 @@ public class TetrisTest {
     }
     @Test
     void CollisionTest() {
-        ConsoleRenderGrid RenderGridObj = new ConsoleRenderGrid();
+        RenderGrid RenderGridObj = new RenderGrid();
         Game gameObj = new Game(20,10, RenderGridObj);
         makeFigureWalls(gameObj);
 
@@ -105,7 +104,7 @@ public class TetrisTest {
         MovingWithCollision(gameObj,false);
 
         for (int i = 1; i < 7; i++) {
-            RenderGridObj = new ConsoleRenderGrid();
+            RenderGridObj = new RenderGrid();
             gameObj = new Game(20,10, RenderGridObj);
             makeFigureWalls(gameObj);
             makeFigureOnField(gameObj,i);
@@ -169,7 +168,7 @@ public class TetrisTest {
 
     @Test
     void endgameTest(){
-        ConsoleRenderGrid RenderGridObj = new ConsoleRenderGrid();
+        RenderGrid RenderGridObj = new RenderGrid();
         Game gameObj = new Game(20,10, RenderGridObj);
         for(int i = 0;i<2;i++){
             System.out.println(moveFigure(gameObj,20));

@@ -22,7 +22,7 @@ public class Game {
     private int countFillCells; // количество клеток в фигуре
 
     private int[][] figureCoords; // координаты точек фигуры
-    private int[][] lastFigureCoords;// их предыдущее состояние
+    private int[][] lastFigureCoords; // их предыдущее состояние
 
     // Глобальные координаты точек
     private final int[] xCoords = new int[4];
@@ -34,18 +34,30 @@ public class Game {
     private final int[] pointIndex = {0};
 
     private final TetrisGrid tetrisGridObj;
-    private Host hostObj;
-    private Client clientObj;
-    private boolean isHost;
+
+    // Сетевой узел вынесен в отдельный объект (хост или клиент)
+    private NetworkPeer peer;
     private boolean mpOn;
-    private int port;
-    private String ip;
 
     private boolean mpErrorAlreadyFired = false;
     private Runnable onMultiplayerReady;
     private Runnable onMultiplayerError;
+    private Runnable onMultiplayerExit;
+
+    // Состояние мультиплеерного окончания
+    private boolean waitingForRival = false;      // я проиграл, жду соперника
+    private boolean rivalGameOver = false;        // соперник проиграл
+    private boolean bothGameOver = false;         // оба проиграли — можно показать кнопки
+    private int rivalScores = 0;                  // счёт соперника (для отображения)
+
+    public boolean isWaitingForRival() { return waitingForRival; }
+    public boolean isBothGameOver() { return bothGameOver; }
+    public int getTotalScores() { return TotalScores; }
+    public int getRivalScores() { return rivalScores; }
+    public boolean isMultiplayer() { return mpOn; }
 
     public void setOnMultiplayerReady(Runnable r) { this.onMultiplayerReady = r; }
+
     public void setOnMultiplayerError(Runnable r) {
         if (mpErrorAlreadyFired) {
             r.run();
@@ -54,113 +66,71 @@ public class Game {
         }
     }
 
-    public Game(int rows, int columns, IRenderGridGame render_grid) { // передаём размер поля и реализацию RenderGrid
+    public void setOnMultiplayerExit(Runnable r) { this.onMultiplayerExit = r; }
+
+    // передаём размер поля и реализацию RenderGrid
+    public Game(int rows, int columns, IRenderGridGame render_grid) {
         tetrisGridObj = new TetrisGrid(rows, columns, render_grid);
         createFigure();
     }
 
-    public Game(int rows, int columns, IRenderGridGame render_grid, boolean isHost) { // передаём размер поля и реализацию RenderGrid
+    // передаём размер поля, реализацию RenderGrid и готовый сетевой узел (хост или клиент)
+    public Game(int rows, int columns, IRenderGridGame render_grid, NetworkPeer peer) {
         tetrisGridObj = new TetrisGrid(rows, columns, render_grid);
-        this.isHost = isHost;
+        this.peer = peer;
+        this.mpOn = true;
+        wirePeer();
         createFigure();
-        mpOn = true;
     }
 
-    private boolean multiplayer() {
-        port = tetrisGridObj.getPort();
-        ip = tetrisGridObj.getIp();
-        if (isHost) {
-            hostObj = new Host();
-            if(!CorrectPORT()) {
-                tetrisGridObj.wrongPORT();
-                return false;
-            }
-            hostObj.setOnRivalGrid(grid ->
-                    Platform.runLater(() -> tetrisGridObj.renderGrid.renderRivalGrid(grid)));
-            hostObj.setOnReady(() -> {
-                if (onMultiplayerReady != null) onMultiplayerReady.run();
-            });
-            new Thread(() -> hostObj.CreateServer(port)).start();
-        } else {
-            clientObj = new Client();
-            if(!(CorrectPORT() && CorrectIp())) {
-                if(!CorrectIp()) tetrisGridObj.wrongIP();
-                if(!CorrectPORT()) tetrisGridObj.wrongPORT();
-                return false;
-            }
-            clientObj.setOnRivalGrid(grid ->
-                    Platform.runLater(() -> tetrisGridObj.renderGrid.renderRivalGrid(grid)));
-            clientObj.setOnReady(() -> {
-                if (onMultiplayerReady != null) onMultiplayerReady.run();
-            });
-            clientObj.setOnError(() -> {
-                mpErrorAlreadyFired = true;
-                if (onMultiplayerError != null) onMultiplayerError.run();
-            });
-            new Thread(() -> clientObj.CreateClient(ip, port)).start();
+    // Подключаем колбэки сетевого узла к рендеру и приложению
+    private void wirePeer() {
+        peer.setOnRivalGrid(grid ->
+                Platform.runLater(() -> tetrisGridObj.getRenderGrid().renderRivalGrid(grid)));
+
+        peer.setOnReady(() -> {
+            if (onMultiplayerReady != null) onMultiplayerReady.run();
+        });
+
+        peer.setOnError(() -> {
+            mpErrorAlreadyFired = true;
+            if (onMultiplayerError != null) onMultiplayerError.run();
+        });
+
+        peer.setOnRivalGameOver(score -> Platform.runLater(() -> onRivalGameOver(score)));
+        peer.setOnRivalRestart(() -> Platform.runLater(this::onRivalRestart));
+        peer.setOnRivalExit(() -> Platform.runLater(this::onRivalExit));
+    }
+
+    // Соперник проиграл
+    private void onRivalGameOver(int score) {
+        rivalGameOver = true;
+        rivalScores = score;
+        if (waitingForRival) {
+            bothGameOver = true;
+            tetrisGridObj.gameOverMpFinal(rivalScores);
         }
-        return true;
+    }
+
+    // Соперник запросил рестарт
+    private void onRivalRestart() {
+        // Рестарт у обоих: сбрасываем состояние и перезапускаем поле
+        resetAfterGameOver();
+        if (onMultiplayerReady != null) onMultiplayerReady.run(); // приложение перезапустит игру
+    }
+
+    // Соперник вышел в меню
+    private void onRivalExit() {
+        if (onMultiplayerExit != null) onMultiplayerExit.run();
     }
 
     public boolean startMultiplayer() {
-        if (!multiplayer()) {
+        if (peer == null) {
             gameOver = true;
             return false;
         }
+        new Thread(peer::start).start();
         return true;
-    }
-
-    private boolean CorrectIp(){
-        if (ip == null) {
-            return false;
-        }
-        ip = ip.trim();
-        if (ip.isEmpty()) {
-            return false;
-        }
-
-        // Проверяем, что это корректный IPv4-адрес
-        String[] parts = ip.split("\\.");
-        if (parts.length != 4) {
-            return false;
-        }
-
-        for (String part : parts) {
-            if (part.isEmpty()) {
-                return false;
-            }
-            // Только цифры, без знаков
-            if (!part.matches("\\d+")) {
-                return false;
-            }
-            // Без ведущих нулей (иначе "01" трактуется как восьмеричное в некоторых парсерах)
-            if (part.length() > 1 && part.startsWith("0")) {
-                return false;
-            }
-            int value;
-            try {
-                value = Integer.parseInt(part);
-            } catch (NumberFormatException e) {
-                return false;
-            }
-            if (value < 0 || value > 255) {
-                return false;
-            }
-        }
-        return true;
-    }
-    private boolean CorrectPORT(){
-            if (port < 1 || port > 65535) {
-                return false;
-            }
-        return true;
-    }
-
-    public void setPort(int p) {
-        port = p;
-    }
-    public void setIp(String h){
-        ip = h;
     }
 
     public boolean isGameOver() {
@@ -174,33 +144,11 @@ public class Game {
     // Создаёт новую фигуру
     protected void createFigure() {
         Random random = new Random();
-        int number = random.nextInt(7);
-        switch (number) {
-            case 0: figure = new T();
-                break;
-            case 1: figure = new S();
-                break;
-            case 2: figure = new Z();
-                break;
-            case 3: figure = new J();
-                break;
-            case 4: figure = new L();
-                break;
-            case 5: figure = new O();
-                break;
-            case 6: figure = new I();
-                break;
-        }
-
-        countFillCells = figure.getCountFillCells(); // Узнаём из скольки клеток состоит полученная фигура
-        figureCoords = figure.getIdxL();
-        saveLastPosition();
-        figureBasePoint[0] = 3;
-        figureBasePoint[1] = -2;
+        createFigure(random.nextInt(7));
     }
 
     // Создать определенную фигуру
-    protected void createFigure(int num){
+    protected void createFigure(int num) {
         switch (num) {
             case 0: figure = new T();
                 break;
@@ -225,10 +173,10 @@ public class Game {
         figureBasePoint[1] = -2;
     }
 
-    protected int[][] getGlobalCoords(){
+    protected int[][] getGlobalCoords() {
         int[][] GlobalCoords = new int[2][4];
-        GlobalCoords[0] = Arrays.copyOf(xCoords,4);
-        GlobalCoords[1] = Arrays.copyOf(yCoords,4);
+        GlobalCoords[0] = Arrays.copyOf(xCoords, 4);
+        GlobalCoords[1] = Arrays.copyOf(yCoords, 4);
         return GlobalCoords;
     }
 
@@ -249,24 +197,22 @@ public class Game {
         figure.figureRotate();
         figureCoords = figure.getIdxL();
         initGlobalCoords();
-        clearLastPoints(lastXCoords,lastYCoords);
+        clearLastPoints(lastXCoords, lastYCoords);
         if (hasCollision()) {
             if (yCoords[pointIndex[0]] < 0) {
-                figureDraw(xCoords,yCoords, pointIndex[0]);
+                figureDraw(xCoords, yCoords, pointIndex[0]);
                 pointIndex[0] = 0;
-            }
-            else {
-                if (xCoords[pointIndex[0]] < figure.getMatrixSize()/2) {
+            } else {
+                if (xCoords[pointIndex[0]] < figure.getMatrixSize() / 2) {
                     figureBasePoint[0] += 1 + figure.getMatrixSize() - 3;
-                }
-                else {
+                } else {
                     figureBasePoint[0] -= 1 + figure.getMatrixSize() - 3;
                 }
                 initGlobalCoords();
                 if (hasCollision()) {
-                    pointIndex[0]=0;
+                    pointIndex[0] = 0;
                     figureBasePoint[0] = lastFigureBasePoint[0];
-                    for(int i = 0; i < countFillCells; i++){
+                    for (int i = 0; i < countFillCells; i++) {
                         figureCoords[i][0] = lastFigureCoords[i][0];
                         figureCoords[i][1] = lastFigureCoords[i][1];
                     }
@@ -275,8 +221,7 @@ public class Game {
                 }
                 figureDraw(xCoords, yCoords, countFillCells);
             }
-        }
-        else {
+        } else {
             figureDraw(xCoords, yCoords, countFillCells);
         }
     }
@@ -285,19 +230,17 @@ public class Game {
         saveLastPosition();
         figureBasePoint[0]--;
         initGlobalCoords();
-        clearLastPoints(lastXCoords,lastYCoords);
+        clearLastPoints(lastXCoords, lastYCoords);
         if (hasCollision()) {
             figureBasePoint[0]++;
             initGlobalCoords();
             if (yCoords[pointIndex[0]] < 0) {
                 figureDraw(xCoords, yCoords, pointIndex[0]);
                 pointIndex[0] = 0;
-            }
-            else {
+            } else {
                 figureDraw(xCoords, yCoords, countFillCells);
             }
-        }
-        else {
+        } else {
             figureDraw(xCoords, yCoords, countFillCells);
         }
     }
@@ -306,19 +249,17 @@ public class Game {
         saveLastPosition();
         figureBasePoint[0]++;
         initGlobalCoords();
-        clearLastPoints(lastXCoords,lastYCoords);
+        clearLastPoints(lastXCoords, lastYCoords);
         if (hasCollision()) {
             figureBasePoint[0]--;
             initGlobalCoords();
             if (yCoords[pointIndex[0]] < 0) {
                 figureDraw(xCoords, yCoords, pointIndex[0]);
                 pointIndex[0] = 0;
-            }
-            else {
+            } else {
                 figureDraw(xCoords, yCoords, countFillCells);
             }
-        }
-        else {
+        } else {
             figureDraw(xCoords, yCoords, countFillCells);
         }
     }
@@ -331,14 +272,13 @@ public class Game {
         saveLastPosition();
         figureBasePoint[1]++;
         initGlobalCoords();
-        clearLastPoints(lastXCoords,lastYCoords);
+        clearLastPoints(lastXCoords, lastYCoords);
         if (hasCollision()) {
             if (yCoords[pointIndex[0]] < 0) {
                 figureDraw(xCoords, yCoords, pointIndex[0]);
                 pointIndex[0] = 0;
                 return false;
-            }
-            else {
+            } else {
                 figureBasePoint[1]--;
                 initGlobalCoords();
                 figureDraw(xCoords, yCoords, countFillCells);
@@ -346,8 +286,7 @@ public class Game {
                 createFigure();
                 return true;
             }
-        }
-        else {
+        } else {
             figureDraw(xCoords, yCoords, countFillCells);
         }
         return false;
@@ -357,7 +296,7 @@ public class Game {
     private void figureDraw(int[] currentXCoords, int[] currentYCoords, int iterationMax) {
         for (int i = 0; i < iterationMax; i++) {
             if (yCoords[i] >= 0) {
-                tetrisGridObj.setFillCell(currentXCoords[i], currentYCoords[i], figure.colour);
+                tetrisGridObj.setFillCell(currentXCoords[i], currentYCoords[i], figure.getColour());
             }
         }
         setPlayerGrid();
@@ -374,7 +313,7 @@ public class Game {
 
     private void clearLastPoints(int[] lastXCoords, int[] lastYCoords) {
         for (int i = 0; i < countFillCells; i++) {
-            if (lastYCoords[i] < 0 || lastXCoords[i] < 0 || lastXCoords[i] >= tetrisGridObj.cols) {
+            if (lastYCoords[i] < 0 || lastXCoords[i] < 0 || lastXCoords[i] >= tetrisGridObj.getCols()) {
                 break;
             }
             tetrisGridObj.setEmptyCell(lastXCoords[i], lastYCoords[i]);
@@ -387,11 +326,11 @@ public class Game {
                 pointIndex[0] = i;
                 return true;
             }
-            if (yCoords[i] >= tetrisGridObj.rows) {
+            if (yCoords[i] >= tetrisGridObj.getRows()) {
                 pointIndex[0] = i;
                 return true;
             }
-            if (xCoords[i] < 0 || xCoords[i] > tetrisGridObj.cols-1) {
+            if (xCoords[i] < 0 || xCoords[i] > tetrisGridObj.getCols() - 1) {
                 pointIndex[0] = i;
                 return true;
             }
@@ -444,50 +383,92 @@ public class Game {
         }
         if (hasCleared == lastHasCleared && hasCleared) {
             ClearLinesBonusMod *= 1.5;
-            tetrisGridObj.setCombs(true,(int)(ClearLinesBonusMod)+1);
+            tetrisGridObj.setCombs(true, (int) (ClearLinesBonusMod) + 1);
             score *= ClearLinesBonusMod;
-        }
-        else {
+        } else {
             ClearLinesBonusMod = 1;
-            tetrisGridObj.setCombs(false,(int)(ClearLinesBonusMod));
+            tetrisGridObj.setCombs(false, (int) (ClearLinesBonusMod));
         }
-        TotalScores += (int)(score*ScoresMod) + (int)((int)(yCoords[3]/2.5)*ScoresMod); // добавляем к общему колличеству очки за очистку линий и проёденное фигурой расстояние
+        // добавляем к общему колличеству очки за очистку линий и проёденное фигурой расстояние
+        TotalScores += (int) (score * ScoresMod) + (int) ((int) (yCoords[3] / 2.5) * ScoresMod);
         tetrisGridObj.setScores(TotalScores); // отображаем очки
     }
 
     // Обновляем состояние сетки в классе Client или Host при каждом изменении для последующей отправки её к хосту или клиенту
     private void setPlayerGrid() {
-        if (!mpOn) return;
-
-        if (isHost) {
-            hostObj.setPlayerGrid(tetrisGridObj.grid);
-            hostObj.sendGrid(); // отправляем своё поле
-        } else {
-            clientObj.setPlayerGrid(tetrisGridObj.grid);
-            clientObj.sendGrid(); // отправляем своё поле
-        }
+        if (!mpOn || peer == null) return;
+        peer.setPlayerGrid(tetrisGridObj.snapshot());
+        peer.sendGrid(); // отправляем своё поле
     }
 
-    public void renderPause(boolean IsPause){
+    public void renderPause(boolean IsPause) {
         tetrisGridObj.renderPause(IsPause);
     }
 
-    public void restart(){
+    public void restart() {
         tetrisGridObj.restart();
     }
+
     public void gameOver() {
-        if(mpOn){
-            tetrisGridObj.gameOverMp();
-            //ожидание
-            //если у другого игрока gameIsOver, то
-            tetrisGridObj.gameOver();
-            int rivalScores = 0;//счёт противника
-            tetrisGridObj.drawRivalScores(rivalScores);
-        }
-        else {
+        if (mpOn) {
+            if (bothGameOver) return; // уже показали финал
+
+            if (!waitingForRival) {
+                // Я только что проиграл
+                waitingForRival = true;
+                tetrisGridObj.gameOverMp(); // экран «ожидание другого игрока»
+                if (peer != null) peer.sendGameOver(TotalScores); // сообщаем сопернику
+
+                if (rivalGameOver) {
+                    // Соперник уже проиграл раньше — сразу финал
+                    bothGameOver = true;
+                    tetrisGridObj.gameOverMpFinal(rivalScores);
+                }
+            }
+        } else {
             tetrisGridObj.gameOver();
         }
     }
+
+    // Останавливает сетевой узел (если он есть). Вызывается при отмене из меню
+    public void stopMultiplayer() {
+        if (peer != null) {
+            peer.stop();
+            peer = null;
+        }
+        mpOn = false;
+    }
+
+    /** Вызывается из UI при нажатии «Рестарт» после окончания мультиплеера. */
+    public void requestRestart() {
+        if (!mpOn) {
+            restart();
+            return;
+        }
+        if (peer != null) peer.sendRestart();
+        resetAfterGameOver();
+        // Локальный перезапуск
+        restart();
+        if (onMultiplayerReady != null) onMultiplayerReady.run();
+    }
+
+    // Вызывается из UI при нажатии «В меню» после окончания мультиплеера
+    public void requestExitToMenu() {
+        if (peer != null) {
+            peer.sendExitMenu();
+            peer.stop();
+            peer = null;
+        }
+        mpOn = false;
+        waitingForRival = false;
+        rivalGameOver = false;
+        bothGameOver = false;
+        if (onMultiplayerExit != null) onMultiplayerExit.run();
+    }
+
+    private void resetAfterGameOver() {
+        waitingForRival = false;
+        rivalGameOver = false;
+        bothGameOver = false;
+    }
 }
-
-

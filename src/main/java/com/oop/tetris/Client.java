@@ -2,84 +2,65 @@ package com.oop.tetris;
 
 import java.io.*;
 import java.net.*;
-import java.util.function.Consumer;
 
-public class Client {
-    private volatile CellState[][] currentRivalGrid;
-    private CellState[][] currentPlayerGrid;
+public class Client extends AbstractPeer {
+    private final String host;
+    private final int port;
 
-    private ObjectOutputStream out;
-
-    private Consumer<CellState[][]> onRivalGrid;
-    private Runnable onReady;
-    private Runnable onError;
-
-    public void setOnReady(Runnable r) { this.onReady = r; }
-    public void setOnError(Runnable r) { this.onError = r; }
-
-    public void setOnRivalGrid(Consumer<CellState[][]> callback) {
-        this.onRivalGrid = callback;
+    public Client(String host, int port) {
+        this.host = host;
+        this.port = port;
     }
 
-    public void CreateClient(String host, int port) {
+    @Override
+    public void start() {
         try {
             Socket server = new Socket();
+            this.socket = server; // сохраняем заранее, чтобы stop() мог закрыть
+
             server.connect(new InetSocketAddress(host, port), 5000);
             System.out.println("Подключение к " + host + ":" + port);
+
+            if (cancelled) {
+                closeQuietly(server);
+                return;
+            }
 
             server.setSoTimeout(5000);
 
             if (!Handshake.clientSide(server.getInputStream(), server.getOutputStream())) {
                 System.out.println("Рукопожатие не пройдено: несовместимый сервер. Разрыв.");
-                server.close();
-                if (onError != null) onError.run();   // <-- ошибка
+                closeQuietly(server);
+                if (!cancelled) notifyError();
                 return;
             }
             System.out.println("Рукопожатие успешно.");
             server.setSoTimeout(0);
 
-            out = new ObjectOutputStream(new BufferedOutputStream(server.getOutputStream()));
-            out.flush();
+            if (cancelled) {
+                closeQuietly(server);
+                return;
+            }
 
-            GridReader.start(server, grid -> {
-                currentRivalGrid = grid;
-                if (onRivalGrid != null) onRivalGrid.accept(grid);
-            });
+            initStreams();
 
-            if (onReady != null) onReady.run();
+            if (!cancelled) notifyReady();
 
         } catch (java.net.SocketTimeoutException e) {
-            System.out.println("Рукопожатие не пройдено: сервер не отвечает.");
-            if (onError != null) onError.run();
+            if (!cancelled) {
+                System.out.println("Рукопожатие не пройдено: сервер не отвечает.");
+                notifyError();
+            }
         } catch (IOException e) {
-            System.out.println("Ошибка подключения: " + e.getMessage());
-            if (onError != null) onError.run();
+            if (!cancelled) {
+                System.out.println("Ошибка подключения: " + e.getMessage());
+                notifyError();
+            }
+        } finally {
+            if (cancelled) {
+                closeQuietly(socket);
+                socket = null;
+            }
         }
-    }
-
-    public synchronized void sendGrid() {
-        if (out == null || currentPlayerGrid == null) {
-            return;
-        }
-        try {
-            out.writeObject(currentPlayerGrid);
-            out.flush();
-        } catch (IOException e) {
-            System.out.println("Ошибка отправки: " + e.getMessage());
-        }
-    }
-
-    public void setPlayerGrid(CellState[][] playerGrid) {
-        // Копируем, чтобы отправить снимок, а не ссылку на живой массив
-        this.currentPlayerGrid = copyGrid(playerGrid);
-    }
-
-    private static CellState[][] copyGrid(CellState[][] src) {
-        if (src == null) return null;
-        CellState[][] dst = new CellState[src.length][];
-        for (int i = 0; i < src.length; i++) {
-            dst[i] = src[i].clone();
-        }
-        return dst;
     }
 }
