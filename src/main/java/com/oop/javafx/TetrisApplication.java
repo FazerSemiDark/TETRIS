@@ -24,6 +24,7 @@ public class TetrisApplication extends Application {
 
     boolean MenuControl = true;
     boolean IsPause = false;
+    boolean mpOn = false;
 
     @Override
     public void start(Stage stage) {
@@ -72,20 +73,20 @@ public class TetrisApplication extends Application {
                     }
                 }
                 if(event.getCode() == KeyCode.ESCAPE) {
-                    if(IsPause){
-                        IsPause=false;
-                        gameObj.renderPause(IsPause);
-                        MenuControl=true;
-                        renderGridObj.renderMenu();
-                    }
-                    else if(gameObj.isGameOver()){
-                        MenuControl=true;
-                        renderGridObj.renderMenu();
-                    }
-                    else{
-                        IsPause = true;
-                        gameObj.renderPause(IsPause);
-                        figureGravitationCycle.stop();
+                    if(!mpOn) {
+                        if (IsPause) {
+                            IsPause = false;
+                            gameObj.renderPause(IsPause);
+                            MenuControl = true;
+                            renderGridObj.renderMenu();
+                        } else if (gameObj.isGameOver()) {
+                            MenuControl = true;
+                            renderGridObj.renderMenu();
+                        } else {
+                            IsPause = true;
+                            gameObj.renderPause(IsPause);
+                            figureGravitationCycle.stop();
+                        }
                     }
                 }
             }
@@ -168,6 +169,7 @@ public class TetrisApplication extends Application {
             // Новая игра
             private void startNewGame() {
                 // Сброс уровня и скорости к начальным
+                mpOn = false;
                 renderGridObj.setOnRestart(this::startNewGame);
 
                 currentGameLevel = 1;
@@ -178,6 +180,7 @@ public class TetrisApplication extends Application {
             }
 
             private void startMpGame(boolean isHost) {
+                mpOn = true;
                 if (isHost) {
                     startHostMpGame();
                 } else {
