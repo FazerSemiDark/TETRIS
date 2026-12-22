@@ -728,7 +728,7 @@ public class RenderGrid implements IRenderGridOutJavafx, IRenderGridGame {
         gc.setFont(Font.font("Book Antiqua", FontWeight.EXTRA_LIGHT, FontPosture.ITALIC,32));
         gc.fillText("ИГРА ОКОНЧЕНА",COLS * CELL+10,50,200);
         gc.setFill(BACKGROUND_COLOR);
-        gc.fillRect(COLS * CELL+10,350,510,200);
+        gc.fillRect(COLS * CELL+10,350,200,200);
         gc.setFill(Color.CRIMSON);
         gc.fillText("ENTER - ЗАНОВО",COLS * CELL+10,400,200);
         gc.fillText("ESC - МЕНЮ",COLS * CELL+10,450,200);
