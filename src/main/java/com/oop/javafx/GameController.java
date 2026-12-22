@@ -11,7 +11,7 @@ import javafx.util.Duration;
 
 public class GameController {
     private static final Duration INITIAL_SPEED = Duration.millis(1000);
-    private static final double BASE_WIDTH = 826; // исходная ширина окна
+    private double baseWidth = 826; // исходная ширина окна (уточняется после stage.show())
 
     private final Stage stage;
     private final IRenderGridOutJavafx renderGridObj;
@@ -33,6 +33,8 @@ public class GameController {
         this.stage = stage;
         this.renderGridObj = renderGridObj;
     }
+
+    public void setBaseWidth(double w) { this.baseWidth = w; }
 
     public void onKeyPressed(KeyEvent event) {
         long time = System.nanoTime();
@@ -59,7 +61,6 @@ public class GameController {
         }
         if (event.getCode() == KeyCode.ENTER) {
             if (gameObj.isBothGameOver() && mpOn) {
-                // Рестарт у обоих
                 gameObj.requestRestart();
             } else if (gameObj.isGameOver() && !mpOn) {
                 gameObj.restart();
@@ -71,15 +72,25 @@ public class GameController {
         }
         if (event.getCode() == KeyCode.ESCAPE) {
             if (mpOn) {
+                // Мультиплеер: выходим в меню только после обоих gameOver
                 if (gameObj.isBothGameOver()) {
-                    // Выход в меню у обоих
                     gameObj.requestExitToMenu();
                 }
             } else {
-                // одиночный режим — как раньше
-                if (IsPause) { /* ... */ }
-                else if (gameObj.isGameOver()) { /* ... */ }
-                else { /* ... */ }
+                // Одиночный режим — как в оригинале
+                if (IsPause) {
+                    IsPause = false;
+                    gameObj.renderPause(IsPause);
+                    MenuControl = true;
+                    renderGridObj.renderMenu();
+                } else if (gameObj.isGameOver()) {
+                    MenuControl = true;
+                    renderGridObj.renderMenu();
+                } else {
+                    IsPause = true;
+                    gameObj.renderPause(IsPause);
+                    figureGravitationCycle.stop();
+                }
             }
         }
     }
@@ -196,7 +207,7 @@ public class GameController {
         Host host = new Host(port);
         currentPeer = host;
         currentIsHost = true;
-        attachPeerToNewGame(host);
+        attachPeerToNewGame(host, true);
     }
 
     private void startClientMpGame() {
@@ -212,66 +223,68 @@ public class GameController {
         Client client = new Client(ip, port);
         currentPeer = client;
         currentIsHost = false;
-        attachPeerToNewGame(client);
+        attachPeerToNewGame(client, true);
     }
 
-    private void attachPeerToNewGame(NetworkPeer peer) {
+    private void attachPeerToNewGame(NetworkPeer peer, boolean needStart) {
         gameObj = new Game(20, 10, (IRenderGridGame) renderGridObj, peer);
 
-        gameObj.setOnMultiplayerReady(() -> Platform.runLater(() -> {
-            resizeWindow();
-            renderGridObj.resetConnectionState();
-            renderGridObj.DeleteIPtField();
-            renderGridObj.DeletePORTtField();
-            renderGridObj.setOnRestart(this::restartMpGame);
-            currentGameLevel = 1;
-            moveSpeed = INITIAL_SPEED;
-            MenuControl = false;
-            gameObj.renderField();
-            renderGridObj.drawRivalGrid();
-            setupGravity();
-        }));
+        gameObj.setOnMultiplayerReady(() -> Platform.runLater(this::applyMpUiAfterReady));
+        gameObj.setOnMultiplayerError(() -> Platform.runLater(() ->
+                renderGridObj.showConnectionError("", 0, "Не удалось подключиться")));
+        gameObj.setOnMultiplayerExit(() -> Platform.runLater(this::exitMpToMenu));
+        gameObj.setOnRivalRestartAction(this::restartMpGame);
 
-        gameObj.setOnMultiplayerError(() -> Platform.runLater(() -> {
-            renderGridObj.showConnectionError("", 0, "Не удалось подключиться");
-        }));
+        if (needStart) gameObj.startMultiplayer();
+    }
 
-        gameObj.setOnMultiplayerExit(() -> Platform.runLater(() -> {
-            // Возврат в главное меню
-            mpOn = false;
-            currentPeer = null;
-            if (figureGravitationCycle != null) figureGravitationCycle.stop();
-            restoreWindowSize();
-            renderGridObj.DeleteIPtField();
-            renderGridObj.DeletePORTtField();
-            renderGridObj.DownThePage(0);
-            renderGridObj.renderMenu();
-            MenuControl = true;
-        }));
-
-        gameObj.startMultiplayer();
+    // Настройка UI после успешного подключения или рестарта
+    private void applyMpUiAfterReady() {
+        resizeWindow();
+        renderGridObj.resetConnectionState();
+        renderGridObj.DeleteIPtField();
+        renderGridObj.DeletePORTtField();
+        renderGridObj.setOnRestart(this::restartMpGame);
+        currentGameLevel = 1;
+        moveSpeed = INITIAL_SPEED;
+        MenuControl = false;
+        gameObj.renderField();
+        renderGridObj.drawRivalGrid();
+        setupGravity();
     }
 
     private void restartMpGame() {
         if (currentPeer == null) return;
         if (figureGravitationCycle != null) figureGravitationCycle.stop();
-        attachPeerToNewGame(currentPeer);
+        attachPeerToNewGame(currentPeer, false); // peer уже запущен
+        applyMpUiAfterReady();
+    }
+
+    private void exitMpToMenu() {
+        mpOn = false;
+        currentPeer = null;
+        if (figureGravitationCycle != null) figureGravitationCycle.stop();
+        restoreWindowSize();
+        renderGridObj.DeleteIPtField();
+        renderGridObj.DeletePORTtField();
+        renderGridObj.DownThePage(0);
+        renderGridObj.renderMenu();
+        MenuControl = true;
     }
 
     private void resizeWindow() {
-        if (stage.getWidth() == 826) return;
+        if (stage.getWidth() >= baseWidth + 299) return; // уже увеличен
         double oldX = stage.getX();
-        stage.setWidth(stage.getWidth() + 300);
+        stage.setWidth(baseWidth + 300);
         stage.setX(oldX);
         renderGridObj.resizeCanvas();
     }
 
     private void restoreWindowSize() {
         double oldX = stage.getX();
-        stage.setWidth(BASE_WIDTH);
+        stage.setWidth(baseWidth);
         stage.setX(oldX);
-        // Canvas вернуть к исходному размеру
-        renderGridObj.resizeCanvas(); // если resizeCanvas умеет и уменьшать — иначе добавить метод
+        renderGridObj.resetCanvasSize();
     }
 
     // Цикл имитирующий гравитацию (снижение фигур)

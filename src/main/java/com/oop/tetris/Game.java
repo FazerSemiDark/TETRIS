@@ -43,6 +43,7 @@ public class Game {
     private Runnable onMultiplayerReady;
     private Runnable onMultiplayerError;
     private Runnable onMultiplayerExit;
+    private Runnable onRivalRestartAction;
 
     // Состояние мультиплеерного окончания
     private boolean waitingForRival = false;      // я проиграл, жду соперника
@@ -67,6 +68,8 @@ public class Game {
     }
 
     public void setOnMultiplayerExit(Runnable r) { this.onMultiplayerExit = r; }
+
+    public void setOnRivalRestartAction(Runnable r) { this.onRivalRestartAction = r; }
 
     // передаём размер поля и реализацию RenderGrid
     public Game(int rows, int columns, IRenderGridGame render_grid) {
@@ -114,9 +117,8 @@ public class Game {
 
     // Соперник запросил рестарт
     private void onRivalRestart() {
-        // Рестарт у обоих: сбрасываем состояние и перезапускаем поле
         resetAfterGameOver();
-        if (onMultiplayerReady != null) onMultiplayerReady.run(); // приложение перезапустит игру
+        if (onRivalRestartAction != null) onRivalRestartAction.run();
     }
 
     // Соперник вышел в меню
@@ -439,17 +441,15 @@ public class Game {
         mpOn = false;
     }
 
-    /** Вызывается из UI при нажатии «Рестарт» после окончания мультиплеера. */
+    // Вызывается из UI при нажатии «Рестарт» после окончания мультиплеера
     public void requestRestart() {
         if (!mpOn) {
             restart();
             return;
         }
-        if (peer != null) peer.sendRestart();
+        if (peer != null) peer.sendRestart();   // отправляем сопернику
         resetAfterGameOver();
-        // Локальный перезапуск
-        restart();
-        if (onMultiplayerReady != null) onMultiplayerReady.run();
+        if (onRivalRestartAction != null) onRivalRestartAction.run(); // приложение пересоздаст Game с тем же peer
     }
 
     // Вызывается из UI при нажатии «В меню» после окончания мультиплеера

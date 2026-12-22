@@ -21,6 +21,7 @@ public class RenderGrid implements IRenderGridOutJavafx, IRenderGridGame {
     private static final double RIGHT_PANEL_WIDTH = 120;
     private static final double RIGHT_PANEL_TOP_Y = 100;
     private static final double RIGHT_PANEL_SECOND_Y = 200;
+    private static final double BASE_CANVAS_WIDTH = 210; // дополнительная ширина к полю
 
     private final Canvas canvas;
     private final GraphicsContext gc;
@@ -88,7 +89,7 @@ public class RenderGrid implements IRenderGridOutJavafx, IRenderGridGame {
         this.COLS = cols;
         this.CELL = cell;
         this.shift = (COLS + 7) * CELL;
-        this.canvas = new Canvas(COLS * CELL + 210, ROWS * CELL);
+        this.canvas = new Canvas(COLS * CELL + BASE_CANVAS_WIDTH, ROWS * CELL);
         this.gc = canvas.getGraphicsContext2D();
         this.root = new StackPane(canvas);
         this.IP = createInputField();
@@ -109,7 +110,11 @@ public class RenderGrid implements IRenderGridOutJavafx, IRenderGridGame {
     }
 
     public void resizeCanvas() {
-        canvas.setWidth(canvas.getWidth() + 300);
+        canvas.setWidth(COLS * CELL + BASE_CANVAS_WIDTH + 300);
+    }
+
+    public void resetCanvasSize() {
+        canvas.setWidth(COLS * CELL + BASE_CANVAS_WIDTH);
     }
 
     public StackPane getRoot() { return root; }
@@ -739,7 +744,6 @@ public class RenderGrid implements IRenderGridOutJavafx, IRenderGridGame {
         gc.setFill(BACKGROUND_COLOR);
         gc.fillRect(0, 0, canvas.getWidth(), canvas.getHeight());
         drawGrid(false);
-        renderScores(0);
 
         gc.setFill(Color.CRIMSON);
         gc.setFont(Font.font("Book Antiqua", FontWeight.EXTRA_LIGHT, FontPosture.ITALIC, 32));
@@ -752,9 +756,5 @@ public class RenderGrid implements IRenderGridOutJavafx, IRenderGridGame {
         gc.setFill(Color.CRIMSON);
         gc.fillText("ENTER - ЗАНОВО", COLS * CELL + 10, 400, 200);
         gc.fillText("ESC - МЕНЮ", COLS * CELL + 10, 450, 200);
-    }
-
-    public void resetCanvasSize() {
-        canvas.setWidth(COLS * CELL + 210);
     }
 }

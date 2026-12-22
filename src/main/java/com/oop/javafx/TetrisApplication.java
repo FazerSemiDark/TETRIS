@@ -17,6 +17,9 @@ public class TetrisApplication extends Application {
         stage.setScene(new Scene(renderGridObj.getRoot()));
         stage.show(); // вызов окна
 
+        // Передаём фактическую ширину окна после показа
+        controller.setBaseWidth(stage.getWidth());
+
         renderGridObj.renderMenu();
 
         // Взаимодействие с клавиатурой
