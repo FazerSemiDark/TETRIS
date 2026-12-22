@@ -40,7 +40,6 @@ public abstract class Figure {
     }
     public void figureRotate() { // вращение фигуры
         if (!canRotate) {
-            System.out.println("Not Rotated");
             return;
         }
 
