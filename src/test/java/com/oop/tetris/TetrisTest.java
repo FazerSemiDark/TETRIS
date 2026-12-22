@@ -9,7 +9,88 @@ import static org.junit.jupiter.api.Assertions.*;
 public class TetrisTest {
     @Test
     void lineIsFullTest(){
-        TetrisGrid tetrisGridObj = new TetrisGrid(20, 10,(IRenderGridGame ) new RenderGrid());
+        IRenderGridGame SomeRenderGrid = new IRenderGridGame() {
+            @Override
+            public void render() {
+
+            }
+
+            @Override
+            public void setFillCell(int c, int r, CellState color) {
+
+            }
+
+            @Override
+            public void setEmptyCell(int r, int c) {
+
+            }
+
+            @Override
+            public void renderScores(int scores) {
+
+            }
+
+            @Override
+            public void renderRivalScores(int scores) {
+
+            }
+
+            @Override
+            public void renderCombs(boolean hasCombs, int Comb) {
+
+            }
+
+            @Override
+            public void renderRivalGrid(CellState[][] rivalGrid) {
+
+            }
+
+            @Override
+            public void renderPause(boolean isPause) {
+
+            }
+
+            @Override
+            public void restart() {
+
+            }
+
+            @Override
+            public void renderGameOver() {
+
+            }
+
+            @Override
+            public void renderGameOverMp() {
+
+            }
+
+            @Override
+            public String getIP() {
+                return "";
+            }
+
+            @Override
+            public int getPORT() {
+                return 0;
+            }
+
+            @Override
+            public void wrongIP() {
+
+            }
+
+            @Override
+            public void wrongPORT() {
+
+            }
+
+            @Override
+            public void renderGameOverMpFinal(int rivalScores) {
+
+            }
+        };
+        TetrisGrid tetrisGridObj = new TetrisGrid(20, 10,SomeRenderGrid);
         for(int i = 0;i<20;i+=2){
                 for(int j = 0;j<10;j++){
                     tetrisGridObj.setFillCell(j,i,CellState.RED);
@@ -92,8 +173,88 @@ public class TetrisTest {
     }
     @Test
     void CollisionTest() {
-        RenderGrid RenderGridObj = new RenderGrid();
-        Game gameObj = new Game(20,10, RenderGridObj);
+        IRenderGridGame SomeRenderGrid = new IRenderGridGame() {
+            @Override
+            public void render() {
+
+            }
+
+            @Override
+            public void setFillCell(int c, int r, CellState color) {
+
+            }
+
+            @Override
+            public void setEmptyCell(int r, int c) {
+
+            }
+
+            @Override
+            public void renderScores(int scores) {
+
+            }
+
+            @Override
+            public void renderRivalScores(int scores) {
+
+            }
+
+            @Override
+            public void renderCombs(boolean hasCombs, int Comb) {
+
+            }
+
+            @Override
+            public void renderRivalGrid(CellState[][] rivalGrid) {
+
+            }
+
+            @Override
+            public void renderPause(boolean isPause) {
+
+            }
+
+            @Override
+            public void restart() {
+
+            }
+
+            @Override
+            public void renderGameOver() {
+
+            }
+
+            @Override
+            public void renderGameOverMp() {
+
+            }
+
+            @Override
+            public String getIP() {
+                return "";
+            }
+
+            @Override
+            public int getPORT() {
+                return 0;
+            }
+
+            @Override
+            public void wrongIP() {
+
+            }
+
+            @Override
+            public void wrongPORT() {
+
+            }
+
+            @Override
+            public void renderGameOverMpFinal(int rivalScores) {
+
+            }
+        };
+        Game gameObj = new Game(20,10,SomeRenderGrid);
         makeFigureWalls(gameObj);
 
         makeFigureOnField(gameObj,0);
@@ -104,8 +265,88 @@ public class TetrisTest {
         MovingWithCollision(gameObj,false);
 
         for (int i = 1; i < 7; i++) {
-            RenderGridObj = new RenderGrid();
-            gameObj = new Game(20,10, RenderGridObj);
+            SomeRenderGrid = new IRenderGridGame() {
+                @Override
+                public void render() {
+
+                }
+
+                @Override
+                public void setFillCell(int c, int r, CellState color) {
+
+                }
+
+                @Override
+                public void setEmptyCell(int r, int c) {
+
+                }
+
+                @Override
+                public void renderScores(int scores) {
+
+                }
+
+                @Override
+                public void renderRivalScores(int scores) {
+
+                }
+
+                @Override
+                public void renderCombs(boolean hasCombs, int Comb) {
+
+                }
+
+                @Override
+                public void renderRivalGrid(CellState[][] rivalGrid) {
+
+                }
+
+                @Override
+                public void renderPause(boolean isPause) {
+
+                }
+
+                @Override
+                public void restart() {
+
+                }
+
+                @Override
+                public void renderGameOver() {
+
+                }
+
+                @Override
+                public void renderGameOverMp() {
+
+                }
+
+                @Override
+                public String getIP() {
+                    return "";
+                }
+
+                @Override
+                public int getPORT() {
+                    return 0;
+                }
+
+                @Override
+                public void wrongIP() {
+
+                }
+
+                @Override
+                public void wrongPORT() {
+
+                }
+
+                @Override
+                public void renderGameOverMpFinal(int rivalScores) {
+
+                }
+            };
+            gameObj = new Game(20,10, SomeRenderGrid);
             makeFigureWalls(gameObj);
             makeFigureOnField(gameObj,i);
             gameObj.figureRotation();
@@ -168,8 +409,88 @@ public class TetrisTest {
 
     @Test
     void endgameTest(){
-        RenderGrid RenderGridObj = new RenderGrid();
-        Game gameObj = new Game(20,10, RenderGridObj);
+        IRenderGridGame SomeRenderGrid = new IRenderGridGame() {
+            @Override
+            public void render() {
+
+            }
+
+            @Override
+            public void setFillCell(int c, int r, CellState color) {
+
+            }
+
+            @Override
+            public void setEmptyCell(int r, int c) {
+
+            }
+
+            @Override
+            public void renderScores(int scores) {
+
+            }
+
+            @Override
+            public void renderRivalScores(int scores) {
+
+            }
+
+            @Override
+            public void renderCombs(boolean hasCombs, int Comb) {
+
+            }
+
+            @Override
+            public void renderRivalGrid(CellState[][] rivalGrid) {
+
+            }
+
+            @Override
+            public void renderPause(boolean isPause) {
+
+            }
+
+            @Override
+            public void restart() {
+
+            }
+
+            @Override
+            public void renderGameOver() {
+
+            }
+
+            @Override
+            public void renderGameOverMp() {
+
+            }
+
+            @Override
+            public String getIP() {
+                return "";
+            }
+
+            @Override
+            public int getPORT() {
+                return 0;
+            }
+
+            @Override
+            public void wrongIP() {
+
+            }
+
+            @Override
+            public void wrongPORT() {
+
+            }
+
+            @Override
+            public void renderGameOverMpFinal(int rivalScores) {
+
+            }
+        };
+        Game gameObj = new Game(20, 10, SomeRenderGrid);
         for(int i = 0;i<2;i++){
             System.out.println(moveFigure(gameObj,20));
             gameObj.renderField();
