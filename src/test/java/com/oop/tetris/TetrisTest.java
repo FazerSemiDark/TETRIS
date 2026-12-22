@@ -82,6 +82,7 @@ public class TetrisTest {
         int x = 0;
         for(x = 0; x < 4; x++){
             f.figureRotate();
+            assertArrayEquals(rotations[x],f.getIdxL());
             if(!Arrays.deepEquals(f.getIdxL(),rotations[x])) {
                 System.out.println(Arrays.deepToString(f.getIdxL()));
                 System.out.println();
@@ -89,7 +90,6 @@ public class TetrisTest {
                 break;
             }
         }
-        assertTrue(x == 4);
     }
     @Test
     void CollisionTest() {
@@ -180,7 +180,11 @@ public class TetrisTest {
                 gameObj.renderField();
                 assertTrue(gameObj.isGameOver());
                 break;
-            };
+            }
+            else if(i==14){
+                System.out.println("Проверка не прошла");
+                assertTrue(false);
+            }
             gameObj.renderField();
         }
 
