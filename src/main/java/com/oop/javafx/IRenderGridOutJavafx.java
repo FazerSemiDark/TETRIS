@@ -13,7 +13,6 @@ public interface IRenderGridOutJavafx extends IRenderGridOut {
     int getMenuCursor();
     void DeleteIPtField();
     void DeletePORTtField();
-    void renderGameOver();
     void setOnRestart(Runnable onRestart);
     void showWaitingConnecting(int port);
     int getPORT();

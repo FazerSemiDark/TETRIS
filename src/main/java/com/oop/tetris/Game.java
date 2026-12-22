@@ -475,6 +475,19 @@ public class Game {
     public void restart(){
         tetrisGridObj.restart();
     }
+    public void gameOver() {
+        if(mpOn){
+            tetrisGridObj.gameOverMp();
+            //ожидание
+            //если у другого игрока gameIsOver, то
+            tetrisGridObj.gameOver();
+            int rivalScores = 0;//счёт противника
+            tetrisGridObj.drawRivalScores(rivalScores);
+        }
+        else {
+            tetrisGridObj.gameOver();
+        }
+    }
 }
 
 

@@ -52,6 +52,7 @@
         public void setScores(int scores){
             renderGrid.renderScores(scores);
         }
+        public void drawRivalScores(int scores){renderGrid.renderRivalScores(scores);}
         public void setCombs(boolean hasCombs,int comb) {
             renderGrid.renderCombs(hasCombs,comb);
         }
@@ -88,6 +89,12 @@
             setEmptyLine(y);
         }
         public void restart(){
-            renderGrid.Restart();
+            renderGrid.restart();
         }
+        public void gameOver(){
+            renderGrid.renderGameOver();
+        }
+        public void gameOverMp(){
+            renderGrid.renderGameOverMp();
+        };
     }

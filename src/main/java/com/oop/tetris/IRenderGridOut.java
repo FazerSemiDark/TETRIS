@@ -1,10 +1,10 @@
 package com.oop.tetris;
 
 public interface IRenderGridOut {
-    void RenderMenu();
-    void RenderMpMenu();
-    void RenderMpConnection();
-    void RenderMakeMp();
-    void RenderControlPage();
+    void renderMenu();
+    void renderMpMenu();
+    void renderMpConnection();
+    void renderMakeMp();
+    void renderControlPage();
 
 }

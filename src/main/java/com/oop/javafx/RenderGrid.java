@@ -65,7 +65,7 @@ public class RenderGrid implements IRenderGridOutJavafx, IRenderGridGame {
     public void setOnRestart(Runnable onRestart) {
         this.onRestart = onRestart;
     }
-    public void Restart(){
+    public void restart(){
         onRestart.run();
     }
 
@@ -131,7 +131,7 @@ public class RenderGrid implements IRenderGridOutJavafx, IRenderGridGame {
 
     // Отрисовка игрового меню
     @Override
-    public void RenderMenu() {
+    public void renderMenu() {
         gc.setFill(BACKGROUND_COLOR);
         gc.fillRect(0, 0, canvas.getWidth(), canvas.getHeight());
         // Буква T
@@ -274,7 +274,7 @@ public class RenderGrid implements IRenderGridOutJavafx, IRenderGridGame {
         return menuCursorIdx;
     }
 
-    public void RenderControlPage(){
+    public void renderControlPage(){
         gc.setFill(BACKGROUND_COLOR);
         gc.fillRect(0, 0, canvas.getWidth(), canvas.getHeight());
 
@@ -291,7 +291,7 @@ public class RenderGrid implements IRenderGridOutJavafx, IRenderGridGame {
         UpThePage(4);
     }
     @Override
-    public void RenderMpMenu() {
+    public void renderMpMenu() {
         gc.setFill(BACKGROUND_COLOR);
         gc.fillRect(0, 0, canvas.getWidth(), canvas.getHeight());
 
@@ -349,7 +349,7 @@ public class RenderGrid implements IRenderGridOutJavafx, IRenderGridGame {
 
 
     @Override
-    public void RenderMpConnection() {
+    public void renderMpConnection() {
         gc.setFill(BACKGROUND_COLOR);
         gc.fillRect(0, 0, canvas.getWidth(), canvas.getHeight());
 
@@ -427,7 +427,7 @@ public class RenderGrid implements IRenderGridOutJavafx, IRenderGridGame {
     }
 
     @Override
-    public void RenderMakeMp(){
+    public void renderMakeMp(){
         PORT.setPromptText("67");
         PORT.requestFocus();
         PORT.setDisable(false);
@@ -506,7 +506,6 @@ public class RenderGrid implements IRenderGridOutJavafx, IRenderGridGame {
     protected void renderScores() {
         renderScores(0);//1 000 000 000
     }
-    @Override
     public void renderScores(int scores){
         gc.setFill(BACKGROUND_COLOR);
         gc.fillRect(COLS * CELL+52, 100, 120, 50);
@@ -515,6 +514,13 @@ public class RenderGrid implements IRenderGridOutJavafx, IRenderGridGame {
         gc.setFont(Font.font("Book Antiqua", FontWeight.EXTRA_LIGHT, FontPosture.ITALIC,32));
         gc.fillText("СЧЁТ: ",COLS * CELL+52,100,100);
         gc.fillText(strScores,(COLS * CELL+90)-13*strScores.length()/2,150,500);
+    }
+    public void renderRivalScores(int scores){
+        gc.setFill(BACKGROUND_COLOR);
+        gc.fillRect(COLS * CELL+52, 200, 120, 50);
+        gc.setFill(Color.BLANCHEDALMOND);
+        gc.setFont(Font.font("Book Antiqua", FontWeight.EXTRA_LIGHT, FontPosture.ITALIC,32));
+        gc.fillText(Integer.toString(scores),COLS * CELL+52,250,100);
     }
     public void renderPause(boolean isPause){
 
@@ -530,7 +536,6 @@ public class RenderGrid implements IRenderGridOutJavafx, IRenderGridGame {
             gc.fillRect(COLS * CELL+10, 350, 200, 200);
         }
     }
-    @Override
     public void renderCombs(boolean hasCombs, int comb){
         if (hasCombs) {
             gc.setFill(BACKGROUND_COLOR);
@@ -562,7 +567,6 @@ public class RenderGrid implements IRenderGridOutJavafx, IRenderGridGame {
         }
     }
 
-    @Override
     public void renderRivalGrid(CellState[][] rivalGrid) {
         if (rivalGrid == null) return;
 
@@ -723,7 +727,17 @@ public class RenderGrid implements IRenderGridOutJavafx, IRenderGridGame {
         gc.setFill(Color.CRIMSON);
         gc.setFont(Font.font("Book Antiqua", FontWeight.EXTRA_LIGHT, FontPosture.ITALIC,32));
         gc.fillText("ИГРА ОКОНЧЕНА",COLS * CELL+10,50,200);
+        gc.setFill(BACKGROUND_COLOR);
+        gc.fillRect(COLS * CELL+10,350,510,200);
+        gc.setFill(Color.CRIMSON);
         gc.fillText("ENTER - ЗАНОВО",COLS * CELL+10,400,200);
         gc.fillText("ESC - МЕНЮ",COLS * CELL+10,450,200);
+    }
+    public void renderGameOverMp(){
+        gc.setFill(Color.CRIMSON);
+        gc.setFont(Font.font("Book Antiqua", FontWeight.EXTRA_LIGHT, FontPosture.ITALIC,32));
+        gc.fillText("ИГРА ОКОНЧЕНА",COLS * CELL+10,50,200);
+
+        gc.fillText("ОЖИДАНИЕ ДРУГОГО ИГРОКА",COLS * CELL+10,400,200);
     }
 }

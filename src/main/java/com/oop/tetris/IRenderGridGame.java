@@ -5,6 +5,7 @@ public interface IRenderGridGame {
     void setFillCell(int c, int r, CellState color);
     void setEmptyCell(int r, int c);
     void renderScores(int scores);
+    void renderRivalScores(int scores);
     void renderCombs(boolean hasCombs,int Comb);
     String getIP();
     void wrongIP();
@@ -12,7 +13,9 @@ public interface IRenderGridGame {
     void wrongPORT();
     void renderRivalGrid(CellState[][] rivalGrid);
     void renderPause(boolean isPause);
-    void Restart();
+    void restart();
+    void renderGameOver();
+    void renderGameOverMp();
 }
 
 //public abstract class RenderGridAbstr {

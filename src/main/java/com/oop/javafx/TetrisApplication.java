@@ -32,7 +32,7 @@ public class TetrisApplication extends Application {
         stage.setScene(new Scene(renderGridObj.getRoot()));
         stage.show(); // вызов окна
 
-        renderGridObj.RenderMenu();
+        renderGridObj.renderMenu();
 
         // Взаимодействие с клавиатурой
         stage.addEventFilter(KeyEvent.KEY_PRESSED, new EventHandler<KeyEvent>() {
@@ -76,11 +76,11 @@ public class TetrisApplication extends Application {
                         IsPause=false;
                         gameObj.renderPause(IsPause);
                         MenuControl=true;
-                        renderGridObj.RenderMenu();
+                        renderGridObj.renderMenu();
                     }
                     else if(gameObj.isGameOver()){
                         MenuControl=true;
-                        renderGridObj.RenderMenu();
+                        renderGridObj.renderMenu();
                     }
                     else{
                         IsPause = true;
@@ -105,10 +105,10 @@ public class TetrisApplication extends Application {
                                     startNewGame();
                                     break;
                                 case 1:
-                                    renderGridObj.RenderMpMenu();
+                                    renderGridObj.renderMpMenu();
                                     break;
                                 case 2:
-                                     renderGridObj.RenderControlPage();
+                                     renderGridObj.renderControlPage();
                                      break;
                                 case 3:
                                     Platform.exit();
@@ -118,14 +118,14 @@ public class TetrisApplication extends Application {
                         case 1:
                             switch (cursorIdx) {
                                 case 0: // первая позиция курсора
-                                    renderGridObj.RenderMpConnection();
+                                    renderGridObj.renderMpConnection();
                                     break;
                                 case 1:
-                                    renderGridObj.RenderMakeMp();
+                                    renderGridObj.renderMakeMp();
                                     break;
                                 case 2:
                                     renderGridObj.DownThePage();
-                                    renderGridObj.RenderMenu();
+                                    renderGridObj.renderMenu();
                                     break;
                             }
                             break;
@@ -139,7 +139,7 @@ public class TetrisApplication extends Application {
                                 renderGridObj.DeletePORTtField();
                                 renderGridObj.DeleteIPtField();
                                 renderGridObj.DownThePage(0);
-                                renderGridObj.RenderMpMenu();
+                                renderGridObj.renderMpMenu();
                             }
                             break;
                         case 3:
@@ -151,12 +151,12 @@ public class TetrisApplication extends Application {
                             else if(cursorIdx == 2){
                                 renderGridObj.DeletePORTtField();
                                 renderGridObj.DownThePage(0);
-                                renderGridObj.RenderMpMenu();
+                                renderGridObj.renderMpMenu();
                             }
                             break;
                         case 4:
                             renderGridObj.DownThePage(0);
-                            renderGridObj.RenderMenu();
+                            renderGridObj.renderMenu();
                             break;
 
 
@@ -269,7 +269,7 @@ public class TetrisApplication extends Application {
                     }
                     if (gameObj.isGameOver()) { // если игрок проиграл - останавливаем цикл, вызываем окно поражения
                         figureGravitationCycle.stop(); // фигуры больше не будут падать
-                        Platform.runLater(() -> renderGridObj.renderGameOver()); // вызов игра поражения
+                        Platform.runLater(() -> gameObj.gameOver()); // вызов игра поражения
                     }
                 }));
                 figureGravitationCycle.setCycleCount(Timeline.INDEFINITE);
