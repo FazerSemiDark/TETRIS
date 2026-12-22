@@ -100,7 +100,7 @@ public class RenderGrid implements IRenderGridOutJavafx, IRenderGridGame {
     }
 
     public void resizeCanvas() {
-        canvas.setWidth((COLS+1)*CELL*2 + 210);
+        canvas.setWidth(canvas.getWidth() + 300);
     }
 
     public StackPane getRoot() {return root;}
@@ -119,6 +119,17 @@ public class RenderGrid implements IRenderGridOutJavafx, IRenderGridGame {
             return -1;
         }
     }
+
+    @Override
+    public void Restart() {
+
+    }
+
+    @Override
+    public void RenderControlPage() {
+
+    }
+
     public void wrongIP() {
         IP.clear();
         IP.setPromptText("Неверный IP адрес");

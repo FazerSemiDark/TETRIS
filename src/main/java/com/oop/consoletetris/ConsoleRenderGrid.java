@@ -107,6 +107,21 @@ public class ConsoleRenderGrid implements IRenderGridGame, IRenderGridOutConsole
     public void renderPause(boolean IsPause) {}
 
     @Override
+    public void restart() {
+
+    }
+
+    @Override
+    public void renderGameOver() {
+
+    }
+
+    @Override
+    public void renderGameOverMp() {
+
+    }
+
+    @Override
     public void Restart() {
 
     }
@@ -296,8 +311,38 @@ public class ConsoleRenderGrid implements IRenderGridGame, IRenderGridOutConsole
     }
 
     @Override
+    public void renderRivalScores(int scores) {
+
+    }
+
+    @Override
     public void renderCombs(boolean hasCombs, int Comb) {
         hasCombination = hasCombs;
         combination = Comb;
+    }
+
+    @Override
+    public void renderMenu() {
+
+    }
+
+    @Override
+    public void renderMpMenu() {
+
+    }
+
+    @Override
+    public void renderMpConnection() {
+
+    }
+
+    @Override
+    public void renderMakeMp() {
+
+    }
+
+    @Override
+    public void renderControlPage() {
+
     }
 }
