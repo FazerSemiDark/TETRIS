@@ -11,7 +11,7 @@ public class Game {
     private int countFullLines = 0; // счётчик очищенных линий игроком, когда достигает 10, обнуляется, но level + 1
 
     private int TotalScores = 0;
-    private int ScoresMod = 1;
+    private double ScoresMod = 1;
     private boolean hasCleared = false;
     private double ClearLinesBonusMod = 1;
 
@@ -416,7 +416,6 @@ public class Game {
         for (int i = 0; i < countFillCells; i++) {
             if (yCoords[i] < 0) {
                 gameOver = true;
-                System.out.println("GAME OVER");
                 return;
             }
         }
