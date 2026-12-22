@@ -221,11 +221,9 @@ public class TetrisApplication extends Application {
                 // Показываем статус прямо на экране ввода
                 renderGridObj.showConnecting(ip, port);
 
-                // Game создаём, но поля НЕ рисуем и MenuControl НЕ трогаем
                 gameObj = new Game(20, 10, (IRenderGridGame) renderGridObj, false);
 
                 gameObj.setOnMultiplayerReady(() -> Platform.runLater(() -> {
-                    // Успех: вот теперь убираем поля ввода и начинаем игру
                     resizeWindow();
                     renderGridObj.resetConnectionState();
                     renderGridObj.DeleteIPtField();
@@ -251,6 +249,9 @@ public class TetrisApplication extends Application {
 
 
             private void resizeWindow() {
+                if (stage.getWidth() == 826) {
+                    return;
+                }
                 double oldX = stage.getX();
                 double newWidth = stage.getWidth() + 300;
                 stage.setWidth(newWidth);

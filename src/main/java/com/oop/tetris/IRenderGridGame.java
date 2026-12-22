@@ -10,6 +10,11 @@ public interface IRenderGridGame {
     String getIP();
     void wrongIP();
     int getPORT();
+
+    void Restart();
+
+    void RenderControlPage();
+
     void wrongPORT();
     void renderRivalGrid(CellState[][] rivalGrid);
     void renderPause(boolean isPause);
