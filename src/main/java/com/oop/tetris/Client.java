@@ -27,8 +27,15 @@ public class Client {
             server.connect(new InetSocketAddress(host, port), 5000);
             System.out.println("Подключение к " + host + ":" + port);
 
-            server.setSoTimeout(5000);
 
+            server.setSoTimeout(5000);
+            InetAddress LocalIp = InetAddress.getLocalHost();
+            if(LocalIp.getHostAddress().equals(host)){
+                System.out.println("Подключение к своему же IP");
+                server.close();
+                if(onError != null) onError.run();
+                return;
+            }
             if (!Handshake.clientSide(server.getInputStream(), server.getOutputStream())) {
                 System.out.println("Рукопожатие не пройдено: несовместимый сервер. Разрыв.");
                 server.close();
