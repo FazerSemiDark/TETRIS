@@ -1,6 +1,6 @@
 package com.oop.tetris;
 
-/** Результат завершённой игры. */
+// Результат завершённой игры
 public final class GameResult {
     private final int score;
     private final int level;

@@ -56,7 +56,6 @@ public abstract class Figure {
             indexList[i] = indexRotateMatrix[idx[0] * matrixSize + idx[1]];
         }
         // сортируем массив
-        Arrays.sort(indexList, Comparator.<int[]>comparingInt(p -> p[0]).reversed()
-                .thenComparingInt(p -> p[1]));
+        Arrays.sort(indexList, Comparator.<int[]>comparingInt(p -> p[0]).reversed().thenComparingInt(p -> p[1]));
     }
 }

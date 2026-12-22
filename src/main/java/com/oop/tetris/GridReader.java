@@ -6,11 +6,7 @@ import java.util.function.Consumer;
 import java.util.function.IntConsumer;
 
 public class GridReader {
-    public static void start(Socket socket,
-                             Consumer<CellState[][]> onGrid,
-                             IntConsumer onGameOver,
-                             Runnable onRestart,
-                             Runnable onExitMenu) {
+    public static void start(Socket socket, Consumer<CellState[][]> onGrid, IntConsumer onGameOver, Runnable onRestart, Runnable onExitMenu) {
         Thread reader = new Thread(() -> {
             try (ObjectInputStream in = new ObjectInputStream(
                     new BufferedInputStream(socket.getInputStream()))) {

@@ -51,12 +51,7 @@ public class Game {
     private boolean bothGameOver = false;         // оба проиграли — можно показать кнопки
     private int rivalScores = 0;                  // счёт соперника (для отображения)
 
-    public boolean isWaitingForRival() { return waitingForRival; }
     public boolean isBothGameOver() { return bothGameOver; }
-    public int getTotalScores() { return TotalScores; }
-    public int getRivalScores() { return rivalScores; }
-    public boolean isMultiplayer() { return mpOn; }
-
     public void setOnMultiplayerReady(Runnable r) { this.onMultiplayerReady = r; }
 
     public void setOnMultiplayerError(Runnable r) {
@@ -126,13 +121,12 @@ public class Game {
         if (onMultiplayerExit != null) onMultiplayerExit.run();
     }
 
-    public boolean startMultiplayer() {
+    public void startMultiplayer() {
         if (peer == null) {
             gameOver = true;
-            return false;
+            return;
         }
         new Thread(peer::start).start();
-        return true;
     }
 
     public boolean isGameOver() {
@@ -391,7 +385,7 @@ public class Game {
             ClearLinesBonusMod = 1;
             tetrisGridObj.setCombs(false, (int) (ClearLinesBonusMod));
         }
-        // добавляем к общему колличеству очки за очистку линий и проёденное фигурой расстояние
+        // добавляем к общему количеству очки за очистку линий и проёденное фигурой расстояние
         TotalScores += (int) (score * ScoresMod) + (int) ((int) (yCoords[3] / 2.5) * ScoresMod);
         tetrisGridObj.setScores(TotalScores); // отображаем очки
     }

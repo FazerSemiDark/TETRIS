@@ -34,18 +34,6 @@ public class TetrisGrid {
         return copy;
     }
 
-    protected String getIp() {
-        return renderGrid.getIP();
-    }
-
-    protected int getPort() {
-        return renderGrid.getPORT();
-    }
-
-    protected void wrongIP() { renderGrid.wrongIP(); }
-
-    protected void wrongPORT() { renderGrid.wrongPORT(); }
-
     protected void renderPause(boolean IsPause) {
         renderGrid.renderPause(IsPause);
     }
@@ -68,10 +56,6 @@ public class TetrisGrid {
 
     public void setScores(int scores) {
         renderGrid.renderScores(scores);
-    }
-
-    public void drawRivalScores(int scores) {
-        renderGrid.renderRivalScores(scores);
     }
 
     public void setCombs(boolean hasCombs, int comb) {

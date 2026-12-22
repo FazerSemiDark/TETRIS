@@ -19,7 +19,7 @@ public class Client extends AbstractPeer {
             this.socket = server; // сохраняем заранее, чтобы stop() мог закрыть
 
             server.connect(new InetSocketAddress(host, port), 5000);
-            System.out.println("Подключение к " + host + ":" + port);
+//            System.out.println("Подключение к " + host + ":" + port);
 
             if (cancelled) {
                 closeQuietly(server);
@@ -29,12 +29,12 @@ public class Client extends AbstractPeer {
             server.setSoTimeout(5000);
 
             if (!Handshake.clientSide(server.getInputStream(), server.getOutputStream())) {
-                System.out.println("Рукопожатие не пройдено: несовместимый сервер. Разрыв.");
+//                System.out.println("Рукопожатие не пройдено: несовместимый сервер. Разрыв.");
                 closeQuietly(server);
                 if (!cancelled) notifyError();
                 return;
             }
-            System.out.println("Рукопожатие успешно.");
+//            System.out.println("Рукопожатие успешно.");
             server.setSoTimeout(0);
 
             if (cancelled) {
@@ -48,12 +48,12 @@ public class Client extends AbstractPeer {
 
         } catch (java.net.SocketTimeoutException e) {
             if (!cancelled) {
-                System.out.println("Рукопожатие не пройдено: сервер не отвечает.");
+//                System.out.println("Рукопожатие не пройдено: сервер не отвечает.");
                 notifyError();
             }
         } catch (IOException e) {
             if (!cancelled) {
-                System.out.println("Ошибка подключения: " + e.getMessage());
+//                System.out.println("Ошибка подключения: " + e.getMessage());
                 notifyError();
             }
         } finally {

@@ -15,14 +15,13 @@ public class Host extends AbstractPeer {
     public void start() {
         try {
             serverSocket = new ServerSocket(port);
-            System.out.println("Сервер запущен на порту " + port + ". Ожидание подключения...");
+//            System.out.println("Сервер запущен на порту " + port + ". Ожидание подключения...");
 
             Socket client;
             try {
                 client = serverSocket.accept();
             } catch (SocketException e) {
-                // accept() прерван из-за stop() — это нормальная отмена
-                System.out.println("Ожидание подключения отменено.");
+//                System.out.println("Ожидание подключения отменено.");
                 return;
             }
 
@@ -31,19 +30,19 @@ public class Host extends AbstractPeer {
                 return;
             }
 
-            System.out.println("Клиент подключён: " + client.getInetAddress().getHostAddress());
+//            System.out.println("Клиент подключён: " + client.getInetAddress().getHostAddress());
 
             closeQuietly(serverSocket);
             serverSocket = null;
             client.setSoTimeout(5000);
 
             if (!Handshake.serverSide(client.getInputStream(), client.getOutputStream())) {
-                System.out.println("Рукопожатие не пройдено. Разрыв.");
+//                System.out.println("Рукопожатие не пройдено. Разрыв.");
                 closeQuietly(client);
                 if (!cancelled) notifyError();
                 return;
             }
-            System.out.println("Рукопожатие успешно.");
+//            System.out.println("Рукопожатие успешно.");
             client.setSoTimeout(0);
 
             if (cancelled) {
@@ -58,11 +57,11 @@ public class Host extends AbstractPeer {
             if (!cancelled) notifyReady();
 
         } catch (java.net.SocketTimeoutException e) {
-            System.out.println("Рукопожатие не пройдено: клиент не отвечает.");
+//            System.out.println("Рукопожатие не пройдено: клиент не отвечает.");
             if (!cancelled) notifyError();
         } catch (IOException e) {
             if (!cancelled) {
-                System.out.println("Ошибка сервера: " + e.getMessage());
+//                System.out.println("Ошибка сервера: " + e.getMessage());
                 notifyError();
             }
         } finally {

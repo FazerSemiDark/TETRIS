@@ -27,12 +27,12 @@ public class RenderGrid implements IRenderGridOutJavafx, IRenderGridGame {
     private final GraphicsContext gc;
     private final StackPane root;
 
-    private TextField IP;
-    private TextField PORT;
-    private int shift;
+    private final TextField IP;
+    private final TextField PORT;
+    private final int shift;
 
     private final int ROWS;
-    private int COLS;
+    private final int COLS;
     private final int CELL;
 
     private final Color BACKGROUND_COLOR = new Color(0, 0, 0, 1);
@@ -48,28 +48,28 @@ public class RenderGrid implements IRenderGridOutJavafx, IRenderGridGame {
 
     //TitleParam[0] - размер шрифта, [1] - x координата,[2] - y координата, [3] - макс ширина
     //Меню
-    private double ArcadaTitleParam[] = new double[] {60, 15, 300, 500};
-    private double MpTitleParam[] = new double[] {60, 10, 350, 500};
-    private double ControlTitleParam[] = new double[] {60, 15, 400, 500};
-    private double ExitTitleParam[] = new double[] {60, 15, 600, 500};
+    private final double[] ArcadaTitleParam = new double[] {60, 15, 300, 500};
+    private final double[] MpTitleParam = new double[] {60, 10, 350, 500};
+    private final double[] ControlTitleParam = new double[] {60, 15, 400, 500};
+    private final double[] ExitTitleParam = new double[] {60, 15, 600, 500};
 
     //Соревновательный режим
-    private double ConnectTitleParam[] = new double[] {100, 50, 200, 400};
-    private double CreateServTitleParam[] = new double[] {100, 50, 400, 400};
+    private final double[] ConnectTitleParam = new double[] {100, 50, 200, 400};
+    private final double[] CreateServTitleParam = new double[] {100, 50, 400, 400};
 
     //Подключиться
-    private double IpConnTitleParam[] = new double[] {100, 10, 90, 500};
-    private double PortConnTitleParam[] = new double[] {100, 10, 270, 500};
-    private double ConnTitleParam[] = new double[] {100, 10, 450, 500};
+    private final double[] IpConnTitleParam = new double[] {100, 10, 90, 500};
+    private final double[] PortConnTitleParam = new double[] {100, 10, 270, 500};
+    private final double[] ConnTitleParam = new double[] {100, 10, 450, 500};
 
-    private double IndentIpInputField[] = new double[] {120, 0, 0, 0}; // отступы для полей ввода
-    private double IndentPortInputFieldCon[] = new double[] {290, 0, 0, 0}; // отступы для полей ввода
+    private final double[] IndentIpInputField = new double[] {120, 0, 0, 0}; // отступы для полей ввода
+    private final double[] IndentPortInputFieldCon = new double[] {290, 0, 0, 0}; // отступы для полей ввода
 
     //Создать Сервер
-    private double PortCrTitleParam[] = new double[] {100, 10, 150, 500};
-    private double CrTitleParam[] = new double[] {80, 10, 400, 500};
+    private final double[] PortCrTitleParam = new double[] {100, 10, 150, 500};
+    private final double[] CrTitleParam = new double[] {80, 10, 400, 500};
 
-    private double IndentPortInputFieldCr[] = new double[] {210, 0, 0, 0}; // отступы для полей ввода
+    private final double[] IndentPortInputFieldCr = new double[] {210, 0, 0, 0}; // отступы для полей ввода
 
     public void setOnRestart(Runnable onRestart) {
         this.onRestart = onRestart;
@@ -120,15 +120,13 @@ public class RenderGrid implements IRenderGridOutJavafx, IRenderGridGame {
     public StackPane getRoot() { return root; }
 
     public String getIP() {
-        String ip = IP.getText();
-        return ip;
+        return IP.getText();
     }
 
     public int getPORT() {
         String text = PORT.getText();
         try {
-            int port = Integer.parseInt(text.trim());
-            return port;
+            return Integer.parseInt(text.trim());
         } catch (NumberFormatException e) {
             return -1;
         }
@@ -520,7 +518,7 @@ public class RenderGrid implements IRenderGridOutJavafx, IRenderGridGame {
     public void render() {
         gc.setFill(BACKGROUND_COLOR);
         gc.fillRect(0, 0, canvas.getWidth(), canvas.getHeight());
-        drawGrid(false); // рисуем сетку
+        drawGrid(); // рисуем сетку
         renderScores();
     }
 
@@ -535,7 +533,7 @@ public class RenderGrid implements IRenderGridOutJavafx, IRenderGridGame {
         gc.setFill(Color.ANTIQUEWHITE);
         gc.setFont(Font.font("Book Antiqua", FontWeight.EXTRA_LIGHT, FontPosture.ITALIC, 32));
         gc.fillText("СЧЁТ: ", COLS * CELL + RIGHT_PANEL_OFFSET, RIGHT_PANEL_TOP_Y, 100);
-        gc.fillText(strScores, (COLS * CELL + 90) - 13 * strScores.length() / 2, 150, 500);
+        gc.fillText(strScores, (COLS * CELL + 90) - (double) (13 * strScores.length()) / 2, 150, 500);
     }
 
     public void renderRivalScores(int scores) {
@@ -563,7 +561,7 @@ public class RenderGrid implements IRenderGridOutJavafx, IRenderGridGame {
         if (hasCombs) {
             gc.setFill(BACKGROUND_COLOR);
             gc.fillRect(COLS * CELL + RIGHT_PANEL_OFFSET, RIGHT_PANEL_SECOND_Y, RIGHT_PANEL_WIDTH, 50);
-            String strComb = "КОМБО X" + Integer.toString(comb);
+            String strComb = "КОМБО X" + comb;
             gc.setFill(Color.BLANCHEDALMOND);
             //System.out.println(gc.getFont());
             gc.setFont(Font.font("Book Antiqua", FontWeight.EXTRA_LIGHT, FontPosture.ITALIC, 32));
@@ -575,13 +573,10 @@ public class RenderGrid implements IRenderGridOutJavafx, IRenderGridGame {
     }
 
     // Метод для рисования сетки между клетками
-    private void drawGrid(boolean isShifted) {
+    private void drawGrid() {
         gc.setStroke(GRID_COLOR);
         gc.setLineWidth(1);
         int shift = 0;
-        if (isShifted) {
-            shift = (COLS + 2) * CELL;
-        }
         for (int x = 0; x < COLS; x++) {
             for (int y = 0; y < ROWS; y++) {
                 gc.strokeRect(x * CELL + 0.5 - shift, y * CELL + 0.5, CELL, CELL);
@@ -631,14 +626,6 @@ public class RenderGrid implements IRenderGridOutJavafx, IRenderGridGame {
         gc.setTextAlign(javafx.scene.text.TextAlignment.CENTER);
         gc.fillText("ИГРОК\nОТСУТСТВУЕТ", x + w / 2, y + h / 2, w - 20);
         gc.setTextAlign(javafx.scene.text.TextAlignment.LEFT);
-    }
-
-    protected boolean isConnecting() {
-        return connecting;
-    }
-
-    protected boolean isConnectionFailed() {
-        return connectionFailed;
     }
 
     public void resetConnectionState() {
@@ -743,7 +730,7 @@ public class RenderGrid implements IRenderGridOutJavafx, IRenderGridGame {
         // Стираем старый экран ожидания
         gc.setFill(BACKGROUND_COLOR);
         gc.fillRect(0, 0, canvas.getWidth(), canvas.getHeight());
-        drawGrid(false);
+        drawGrid();
 
         gc.setFill(Color.CRIMSON);
         gc.setFont(Font.font("Book Antiqua", FontWeight.EXTRA_LIGHT, FontPosture.ITALIC, 32));
