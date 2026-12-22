@@ -1,6 +1,5 @@
 package com.oop.tetris;
 
-import com.oop.javafx.RenderGrid;
 import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;
@@ -107,7 +106,6 @@ public class TetrisTest {
 
     @Test
     void FigureRotationTest() {
-        int x = 0;
         T t = new T();
         int[][][] rotations = new int[][][]{
                 {{2, 2}, {1, 1}, {1, 2}, {0, 2}},
@@ -162,7 +160,7 @@ public class TetrisTest {
     }
 
     void figureRotationCycle(Figure f, int[][][] rotations) {
-        int x = 0;
+        int x;
         for (x = 0; x < 4; x++) {
             f.figureRotate();
             assertArrayEquals(rotations[x], f.getIdxL());
@@ -401,12 +399,11 @@ public class TetrisTest {
     }
 
     boolean moveFigure(Game gameObj, int dist) {
-        int i = 0;
+        int i;
         for (i = 0; i < dist; i++) {
             if (gameObj.figureDowner()) break;
         }
-        if (i == 0) return false;
-        return true;
+        return i != 0;
     }
 
     void makeFigureOnField(Game gameObj, int num) {
@@ -510,7 +507,7 @@ public class TetrisTest {
                 break;
             } else if (i == 14) {
                 System.out.println("Проверка не прошла");
-                assertTrue(false);
+                fail();
             }
             gameObj.renderField();
         }
