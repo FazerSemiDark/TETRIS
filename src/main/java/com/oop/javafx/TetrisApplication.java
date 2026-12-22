@@ -254,7 +254,6 @@ public class TetrisApplication extends Application {
                 }
                 double oldX = stage.getX();
                 double newWidth = stage.getWidth() + 300;
-                System.out.println(newWidth + " fsdgf");
                 stage.setWidth(newWidth);
                 stage.setX(oldX); // фиксируем левый край
                 renderGridObj.resizeCanvas();
